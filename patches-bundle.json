@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-01T09:50:16",
-  "description": "## [1.16.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.1...v1.16.0-dev.2) (2026-12-01)\n\n### 🐛 Bug Fixes\n\n* **Chess.com:** fix VerifyError in MainApplication.onCreate() by using invoke-static/range after super.onCreate() ([bb86749](https://github.com/PrathxmOp/Prathxm-Patches/commit/bb8674916762a3318e9545cf5ce5064238fc02c0))",
-  "download_url": "https://github.com/PrathxmOp/Prathxm-Patches/releases/download/v1.16.0-dev.2/patches-1.16.0-dev.2.mpp",
+  "created_at": "2026-12-01T09:57:44",
+  "description": "## [1.16.0-dev.3](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.2...v1.16.0-dev.3) (2026-12-01)\n\n### ✨ New Features\n\n* **Chess.com:** restore secret dev-mode long-press for live arrows and remove CustomTitlesPatch ([3c0173c](https://github.com/PrathxmOp/Prathxm-Patches/commit/3c0173c5c319ebb628644e42e995321881349b2b))",
+  "download_url": "https://github.com/PrathxmOp/Prathxm-Patches/releases/download/v1.16.0-dev.3/patches-1.16.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.16.0-dev.2"
+  "version": "1.16.0-dev.3"
 }

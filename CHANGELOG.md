@@ -1,3 +1,9 @@
+## [1.16.0-dev.3](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.2...v1.16.0-dev.3) (2026-12-01)
+
+### ✨ New Features
+
+* **Chess.com:** restore secret dev-mode long-press for live arrows and remove CustomTitlesPatch ([3c0173c](https://github.com/PrathxmOp/Prathxm-Patches/commit/3c0173c5c319ebb628644e42e995321881349b2b))
+
 ## [1.16.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.1...v1.16.0-dev.2) (2026-12-01)
 
 ### 🐛 Bug Fixes
