@@ -1,13 +1,14 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" />
-  <img src="https://img.shields.io/badge/Engine-Stockfish_18-4A90D9?style=for-the-badge&logo=chess.com&logoColor=white" />
+  <img src="https://img.shields.io/badge/Target-Chess.com_v4.10.29-81B64C?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Engine-Stockfish_19_NNUE-4A90D9?style=for-the-badge" />
   <img src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge" />
 </p>
 
 <h1 align="center">♟️ Prathxm Patches</h1>
 
 <p align="center">
-  Custom Morphe patches for <b>Chess.com</b> on Android. Enables fully offline analysis powered by local Stockfish 18 NNUE, ad-free usage, locked bots bypass, and Lichess puzzles.
+  Custom Morphe patches for <b>Chess.com (4.10.29-googleplay)</b> on Android. Enables fully offline analysis powered by local Stockfish 19 NNUE, Lichess puzzles &amp; reviews, AMOLED &amp; board customization, ad-free usage, and unlocked bots.
 </p>
 
 <p align="center">
@@ -19,21 +20,23 @@
 
 ## 📖 About & Features
 
-Prathxm Patches embeds a native **Stockfish 18 NNUE** chess engine directly into the Chess.com Android app for fully offline analysis and game reviews. All analysis features are programmatically disabled during live online matches to ensure fair play.
+Prathxm Patches embeds a native **Stockfish 19 NNUE** chess engine directly into the Chess.com Android app for fully offline analysis, bot practice, and game reviews. All engine analysis features are programmatically disabled during live human matches to ensure fair play.
 
 ### 🌟 Key Features
-- **Local Stockfish 18 & Offline Reviews**: Centipawn evaluation, Win/Draw/Loss tracking, move classification (Brilliant, Great, etc.), ELO estimation, and configurable bot strengths.
-- **Offline Lichess Puzzles**: Complete puzzle journey map featuring millions of offline puzzles, streaking, and thematic practice.
-- **Ad-Free UI & Unlocked Bots**: Banners, interstitial ads, and video promotions are removed. All Versus Bots are fully unlocked.
-- **Panic Mode**: Toggle all overlays instantly.
+- **Local Stockfish 19 NNUE & Unlimited Game Review**: Centipawn evaluation, 3-color MultiPV best-move arrows, Win/Draw/Loss tracking, move classification, ELO estimation, Bot game arrows, Hide Opponent Arrows (default ON), and optional Mate Announcement banner.
+- **Offline Lichess Puzzles**: Complete puzzle journey map featuring offline puzzles, rating tracking, and thematic practice.
+- **Look, Board & Navigation Customization**: AMOLED black theme, custom Accent color, custom Board square colors, Arcade animations, and customizable Home screen & bottom navigation tabs.
+- **Ad-Free UI & Unlocked Bots**: Removes banner, interstitial, and game-over ads, unlocks Versus Bots & Play Coach, and includes a built-in Global Crash Handler.
+- **Redesigned Settings & About UI**: Searchable patch dashboard under **More → Prathxm Patches** with category filters, restart indicators, About/Credits screen, and Diagnostics (`Force Crash`).
 
 ---
 
-## 🎮 Gestures & Panic Mode
+## 🎮 Gestures & Quick Menu
 
-Access features by interacting with the Chess.com logo on the main screen:
-- **Tap & Hold** → Opens the settings menu.
-- **Double-Tap** → Toggles **Panic Mode** (instantly hides/shows all overlays).
+Control analysis quickly from anywhere inside Chess.com:
+- **Long-Press Top Bar** → Opens the scrollable **Engine Settings** quick menu (`Analysis & Display`, `Engine Configuration`, `Advanced Settings`, `All Settings`).
+- **Double-Tap Top Bar** → Instantly toggles Stockfish arrows & evaluation bar on/off (**Panic Mode**).
+- **More → Prathxm Patches** → Opens the full patch settings & About screen.
 
 ---
 
