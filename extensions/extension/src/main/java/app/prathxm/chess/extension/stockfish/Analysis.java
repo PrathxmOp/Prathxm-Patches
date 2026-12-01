@@ -272,7 +272,7 @@ public final class Analysis {
     }
 
     public static boolean mateAnnouncement() {
-        return Features.preferences().getBoolean(MATE_ANNOUNCEMENT, true);
+        return Features.preferences().getBoolean(MATE_ANNOUNCEMENT, false);
     }
 
     public static void setMateAnnouncement(boolean show) {

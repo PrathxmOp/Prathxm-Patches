@@ -1,3 +1,9 @@
+## [1.17.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.17.0...v1.17.1-dev.1) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** default Show Mate Announcement to off ([18150d6](https://github.com/PrathxmOp/Prathxm-Patches/commit/18150d63746a832fa16bdbe75c91bee7d6e5a220))
+
 ## [1.17.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0...v1.17.0) (2026-12-01)
 
 ### ✨ New Features
