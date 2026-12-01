@@ -9,7 +9,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.shared.Constants.COMPATIBILITY_CHESS
-import app.prathxm.chess.patches.stockfish.MainApplicationOnCreateFingerprint
+import app.prathxm.chess.patches.misc.extension.MainApplicationOnCreateFingerprint
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fingerprints for Custom Titles Getter Methods

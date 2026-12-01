@@ -10,7 +10,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import org.w3c.dom.Element
 import app.prathxm.chess.patches.shared.Constants.COMPATIBILITY_CHESS
-import app.prathxm.chess.patches.stockfish.MainApplicationOnCreateFingerprint
+import app.prathxm.chess.patches.misc.extension.MainApplicationOnCreateFingerprint
 
 private val crashHandlerResourcePatch = resourcePatch {
     compatibleWith(COMPATIBILITY_CHESS)
