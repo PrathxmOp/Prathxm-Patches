@@ -26,7 +26,7 @@ import app.prathxm.chess.extension.Utils;
  */
 final class PuzzleStore extends SQLiteOpenHelper {
     private static final String PACK_URL =
-        "https://github.com/ImNoammm/Noams-Morphe-Patches/releases/download/lichess-puzzles/lichess_offline_puzzles_";
+        "https://github.com/PrathxmOp/Prathxm-Patches/releases/download/database/lichess_offline_puzzles_";
     /** The packs: file suffix, how they are named, and roughly how much they download. */
     static final String[] PACKS = {"20k", "50k", "100k", "500k", "all"};
     static final String[] PACK_NAMES = {"20k", "50k", "100k", "500k", "All"};
