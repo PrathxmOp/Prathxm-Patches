@@ -1,3 +1,19 @@
+## [1.16.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.15.0...v1.16.0) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** fix VerifyError in MainApplication.onCreate() by using invoke-static/range after super.onCreate() ([bb86749](https://github.com/PrathxmOp/Prathxm-Patches/commit/bb8674916762a3318e9545cf5ce5064238fc02c0))
+* **Chess.com:** rename More tab settings title to Prathxm Patches ([d35cb6e](https://github.com/PrathxmOp/Prathxm-Patches/commit/d35cb6e47c7eaeeee0a4d577928d754c6e8d07f0))
+* **Chess.com:** skip R8-stripped kotlinx.serialization constructor in AppTypes.primaryCtor ([19e2bf0](https://github.com/PrathxmOp/Prathxm-Patches/commit/19e2bf036490e9df0a4f18d9ba682c0fc89284e4))
+* **Chess.com:** support (int, List) Eval constructor in LocalAnalysisFlow on 4.10.29 ([a261403](https://github.com/PrathxmOp/Prathxm-Patches/commit/a261403bbc930bb44aab9a3614e70aa4fc5ea548))
+* **Chess.com:** support 12-arg MovesTally in LocalAnalysisFlow, restore top-bar long-press menu, and refine settings UI ([941284f](https://github.com/PrathxmOp/Prathxm-Patches/commit/941284f728195a9b22b7a3e46fddce039feba332))
+
+### ✨ New Features
+
+* **Chess.com:** redesign settings & quick menu, add bot/double-tap/opponent-arrow controls, Force Crash & credits ([cc9ffd8](https://github.com/PrathxmOp/Prathxm-Patches/commit/cc9ffd8fe105f63bf29ae69c33297f55aa2ed146))
+* **Chess.com:** restore secret dev-mode long-press for live arrows and remove CustomTitlesPatch ([3c0173c](https://github.com/PrathxmOp/Prathxm-Patches/commit/3c0173c5c319ebb628644e42e995321881349b2b))
+* **Chess.com:** update to 4.10.29, port new patches, and refine CrashActivity UI ([c4d26ac](https://github.com/PrathxmOp/Prathxm-Patches/commit/c4d26acef2208b3993578f3c4a39cec27759cce3))
+
 ## [1.16.0-dev.8](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.7...v1.16.0-dev.8) (2026-12-01)
 
 ### ✨ New Features
