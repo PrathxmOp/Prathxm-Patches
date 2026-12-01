@@ -270,7 +270,15 @@ final class LocalAnalysisFlow {
             );
             Constructor<?> bmConstructor = bmClass.getConstructor(String.class);
             Constructor<?> scConstructor = scClass.getConstructor(boolean.class, boolean.class);
-            Constructor<?> evalConstructor = evalClass.getConstructor(List.class, int.class);
+            Constructor<?> evalConstructor;
+            boolean evalIntFirst;
+            try {
+                evalConstructor = evalClass.getConstructor(int.class, List.class);
+                evalIntFirst = true;
+            } catch (NoSuchMethodException ignored) {
+                evalConstructor = evalClass.getConstructor(List.class, int.class);
+                evalIntFirst = false;
+            }
 
             Object colorWhite = Enum.valueOf((Class<Enum>) colorClass, "WHITE");
             Object colorBlack = Enum.valueOf((Class<Enum>) colorClass, "BLACK");
@@ -290,7 +298,7 @@ final class LocalAnalysisFlow {
                     data.startScore,
                     data.startMate != 0 ? data.startMate : null,
                     data.startBest,
-                    evalConstructor.newInstance(startPv, pvCutoff(startPv)),
+                    newEval(evalConstructor, evalIntFirst, startPv),
                     new ArrayList<>(),
                     null
                 );
@@ -331,7 +339,7 @@ final class LocalAnalysisFlow {
                 pmArgs[1] = ply.scoreAfter;                                           // score
                 pmArgs[2] = playedMateIn;                                             // mateIn
                 pmArgs[3] = safePlayed;                                               // moveLan
-                pmArgs[4] = evalConstructor.newInstance(playedPv, pvCutoff(playedPv)); // eval
+                pmArgs[4] = newEval(evalConstructor, evalIntFirst, playedPv); // eval
                 pmArgs[5] = new ArrayList<>();                                        // speech
                 pmArgs[6] = null;                                                     // coachEmotion
                 Object playedMove = pmConstructor.newInstance(pmArgs);
@@ -345,7 +353,7 @@ final class LocalAnalysisFlow {
                         ply.scoreBefore,
                         ply.mateBefore != 0 ? ply.mateBefore : null,
                         ply.bestMove,
-                        evalConstructor.newInstance(line, pvCutoff(line)),
+                        newEval(evalConstructor, evalIntFirst, line),
                         new ArrayList<>(),
                         null
                     );
@@ -627,6 +635,11 @@ final class LocalAnalysisFlow {
     /** Index of the last move of the line the app should show (app shows cutoff + 1 moves). */
     private static int pvCutoff(List<String> pv) {
         return Math.max(0, Math.min(pv.size(), 8) - 1);
+    }
+
+    private static Object newEval(Constructor<?> evalConstructor, boolean intFirst, List<String> pv) throws Exception {
+        int cutoff = pvCutoff(pv);
+        return intFirst ? evalConstructor.newInstance(cutoff, pv) : evalConstructor.newInstance(pv, cutoff);
     }
 
     private static Object getPositionAfter(Object csrmm) throws Exception {
