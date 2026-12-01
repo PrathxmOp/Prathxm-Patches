@@ -13,6 +13,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import java.util.List;
 
 import app.prathxm.chess.extension.Utils;
@@ -141,13 +142,28 @@ final class AppTypes {
 
     /** Public constructor with the most parameters (the primary data-class constructor). */
     static Constructor<?> primaryCtor(Class<?> cls) {
+        Constructor<?>[] ctors = cls.getConstructors();
         Constructor<?> best = null;
-        for (Constructor<?> k : cls.getConstructors()) {
+        for (Constructor<?> k : ctors) {
             Class<?>[] p = k.getParameterTypes();
             if (p.length > 0 && p[p.length - 1].getName().equals("kotlin.jvm.internal.DefaultConstructorMarker")) continue;
+            if (isSerializationCtor(p, ctors)) continue;
             if (best == null || p.length > best.getParameterTypes().length) best = k;
         }
         return best;
+    }
+
+    /**
+     * R8 strips SerializationConstructorMarker from kotlinx.serialization's (int seen1, ...)
+     * constructor; skip it when another constructor has the exact remaining parameters.
+     */
+    private static boolean isSerializationCtor(Class<?>[] p, Constructor<?>[] ctors) {
+        if (p.length < 2 || p[0] != int.class) return false;
+        Class<?>[] tail = Arrays.copyOfRange(p, 1, p.length);
+        for (Constructor<?> other : ctors) {
+            if (Arrays.equals(other.getParameterTypes(), tail)) return true;
+        }
+        return false;
     }
 
     static Object defaultFor(Class<?> t) {
