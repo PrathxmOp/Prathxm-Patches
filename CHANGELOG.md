@@ -1,3 +1,9 @@
+## [1.16.0-dev.7](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.6...v1.16.0-dev.7) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** support 12-arg MovesTally in LocalAnalysisFlow, restore top-bar long-press menu, and refine settings UI ([941284f](https://github.com/PrathxmOp/Prathxm-Patches/commit/941284f728195a9b22b7a3e46fddce039feba332))
+
 ## [1.16.0-dev.6](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.5...v1.16.0-dev.6) (2026-12-01)
 
 ### 🐛 Bug Fixes
