@@ -71,19 +71,10 @@ public final class Analysis {
     private static volatile String wanted;
     private static WeakReference<View> wantedScreen = new WeakReference<>(null);
     private static volatile boolean searching;
-    private static volatile boolean developerMode;
     private static boolean failed;
     private static Method fenGetter;
 
     private Analysis() {}
-
-    public static boolean isDeveloperMode() {
-        return developerMode;
-    }
-
-    public static void setDeveloperMode(boolean enabled) {
-        developerMode = enabled;
-    }
 
     /** The position's FEN getter (an obfuscated interface method); set by the patch. */
     private static String fenMethod() {
@@ -102,7 +93,7 @@ public final class Analysis {
         if (activity == null) return;
         String name = activity.getClass().getName();
         boolean withBar = SCREENS.contains(name);
-        if (!withBar && !ARROW_SCREENS.contains(name) && !developerMode) return;
+        if (!withBar && !ARROW_SCREENS.contains(name)) return;
         String fen = fen(position);
         if (fen == null) return;
         View decor = activity.getWindow().getDecorView();
