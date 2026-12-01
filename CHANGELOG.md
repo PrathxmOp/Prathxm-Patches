@@ -1,3 +1,9 @@
+## [1.16.0-dev.5](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.4...v1.16.0-dev.5) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** support (int, List) Eval constructor in LocalAnalysisFlow on 4.10.29 ([a261403](https://github.com/PrathxmOp/Prathxm-Patches/commit/a261403bbc930bb44aab9a3614e70aa4fc5ea548))
+
 ## [1.16.0-dev.4](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.3...v1.16.0-dev.4) (2026-12-01)
 
 ### 🐛 Bug Fixes
