@@ -105,9 +105,8 @@ public final class Features {
                 + "without increment.",
             null, Features::shortTimeControlsPatched),
         new Feature(STOCKFISH, "Games", "glyph_device_chip", "Stockfish analysis",
-            "Stockfish 19 on your phone, offline: best-move arrows on finished games, the analysis boards, "
-                + "the game explorer and Game Review (in a Lichess review, on the moves Lichess didn't mark), "
-                + "and an eval bar where chess.com has none of its own. Never during a game or in puzzles.",
+            "Stockfish 19 offline: 3-color MultiPV arrows and eval bar on analysis boards, bot games, "
+                + "archived games, game explorer and Game Review. Long-press or double-tap the top bar.",
             PAGE_STOCKFISH, Features::stockfishPatched),
         new Feature(LICHESS_PUZZLES, "Games", "glyph_game_type_puzzle", "Lichess Puzzles",
             "Puzzles from Lichess is the Puzzles tab's big button: Lichess's puzzles in chess.com's "

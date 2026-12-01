@@ -97,8 +97,9 @@ private object AppUserProfileHeaderToStringFingerprint : Fingerprint(
 
 @Suppress("unused")
 val customTitlesPatch = bytecodePatch(
-    name = "Custom Titles",
-    description = "Applies custom chess titles (GM, IM, BM, etc.) and verified status from a remote database. DM PrathxmOp to get yours!",
+    name = "Custom titles",
+    description = "Applies custom chess titles (GM, IM, BM, etc.) and verified status from the remote " +
+        "database. DM PrathxmOp to request yours.",
     default = true,
 ) {
     compatibleWith(Constants.COMPATIBILITY)
