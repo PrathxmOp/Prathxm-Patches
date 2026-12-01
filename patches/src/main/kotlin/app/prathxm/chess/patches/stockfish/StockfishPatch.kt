@@ -490,11 +490,10 @@ private class Tar(private val input: InputStream) {
 @Suppress("unused")
 val stockfishPatch = bytecodePatch(
     name = "Stockfish analysis",
-    description = "Stockfish 19 on your phone, offline (arm64): best-move arrows on finished games, the " +
-        "analysis boards, the game explorer and Game Review (in a Lichess review, on the moves Lichess " +
-        "didn't mark), and an eval bar where chess.com has none of its own. It never shows while a game " +
-        "is being played or in puzzles. Patching downloads the official Stockfish 19 (80 MB) from " +
-        "Stockfish's GitHub, so it needs internet.",
+    description = "Stockfish 19 NNUE offline (arm64): 3-color MultiPV best-move arrows and eval bar on " +
+        "analysis boards, bot games, archived games, game explorer, and Game Review. Includes Hide " +
+        "Opponent Arrows, optional Mate Announcement banner, and long-press / double-tap top-bar " +
+        "controls. Never activates in live online human matches. Patching downloads Stockfish 19 (80 MB).",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
 
