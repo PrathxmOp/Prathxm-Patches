@@ -1,3 +1,9 @@
+## [1.19.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.18.0...v1.19.0) (2026-12-01)
+
+### ✨ New Features
+
+* **Chess.com:** host offline Lichess puzzle packs from PrathxmOp/Prathxm-Patches database release ([52c4807](https://github.com/PrathxmOp/Prathxm-Patches/commit/52c480742f929cf3cdc9abf89c0487f2d0d99a74))
+
 ## [1.19.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.18.0...v1.19.0-dev.1) (2026-12-01)
 
 ### ✨ New Features
