@@ -1,3 +1,9 @@
+## [1.16.0-dev.6](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.5...v1.16.0-dev.6) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** skip R8-stripped kotlinx.serialization constructor in AppTypes.primaryCtor ([19e2bf0](https://github.com/PrathxmOp/Prathxm-Patches/commit/19e2bf036490e9df0a4f18d9ba682c0fc89284e4))
+
 ## [1.16.0-dev.5](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.4...v1.16.0-dev.5) (2026-12-01)
 
 ### 🐛 Bug Fixes

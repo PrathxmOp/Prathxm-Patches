@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-01T10:15:32",
-  "description": "## [1.16.0-dev.5](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.4...v1.16.0-dev.5) (2026-12-01)\n\n### 🐛 Bug Fixes\n\n* **Chess.com:** support (int, List) Eval constructor in LocalAnalysisFlow on 4.10.29 ([a261403](https://github.com/PrathxmOp/Prathxm-Patches/commit/a261403bbc930bb44aab9a3614e70aa4fc5ea548))",
-  "download_url": "https://github.com/PrathxmOp/Prathxm-Patches/releases/download/v1.16.0-dev.5/patches-1.16.0-dev.5.mpp",
+  "created_at": "2026-12-01T14:11:21",
+  "description": "## [1.16.0-dev.6](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.5...v1.16.0-dev.6) (2026-12-01)\n\n### 🐛 Bug Fixes\n\n* **Chess.com:** skip R8-stripped kotlinx.serialization constructor in AppTypes.primaryCtor ([19e2bf0](https://github.com/PrathxmOp/Prathxm-Patches/commit/19e2bf036490e9df0a4f18d9ba682c0fc89284e4))",
+  "download_url": "https://github.com/PrathxmOp/Prathxm-Patches/releases/download/v1.16.0-dev.6/patches-1.16.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "1.16.0-dev.5"
+  "version": "1.16.0-dev.6"
 }
