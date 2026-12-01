@@ -6,10 +6,13 @@
 package app.prathxm.chess.patches.misc
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.shared.Constants.COMPATIBILITY_CHESS
+import app.prathxm.chess.patches.shared.indexOfFirstOrThrow
 import app.prathxm.chess.patches.misc.extension.MainApplicationOnCreateFingerprint
+import com.android.tools.smali.dexlib2.Opcode
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fingerprints for Custom Titles Getter Methods
@@ -96,12 +99,15 @@ val customTitlesPatch = bytecodePatch(
 
     execute {
         // Initialize the custom titles downloader on startup
-        MainApplicationOnCreateFingerprint.method.addInstructions(
-            0,
-            """
-                invoke-static {}, Lapp/prathxm/chess/extension/titles/CustomTitlesExtension;->init()V
-            """
-        )
+        MainApplicationOnCreateFingerprint.method.apply {
+            val superCall = indexOfFirstOrThrow(description = "super.onCreate()") {
+                it.opcode == Opcode.INVOKE_SUPER
+            }
+            addInstruction(
+                superCall + 1,
+                "invoke-static {}, Lapp/prathxm/chess/extension/titles/CustomTitlesExtension;->init()V",
+            )
+        }
 
         // Inject overrides into UserData getChess_title()
         UserDataGetChessTitleFingerprint.method.addInstructions(
