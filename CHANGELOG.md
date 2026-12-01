@@ -1,3 +1,14 @@
+## [1.18.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.17.0...v1.18.0) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** default Show Mate Announcement to off ([18150d6](https://github.com/PrathxmOp/Prathxm-Patches/commit/18150d63746a832fa16bdbe75c91bee7d6e5a220))
+* **CI:** pin semantic-release ^25.0.9 and add issues/PR write permissions ([a7e40fe](https://github.com/PrathxmOp/Prathxm-Patches/commit/a7e40fe9dc187a3428408336e739cc60c1b4def2))
+
+### ✨ New Features
+
+* **Chess.com:** restore Custom Titles patch for 4.10.29-googleplay ([50f2fa0](https://github.com/PrathxmOp/Prathxm-Patches/commit/50f2fa08782e80b8d8bfe118f56a45d42857befb))
+
 ## [1.18.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.17.1-dev.2...v1.18.0-dev.1) (2026-12-01)
 
 ### ✨ New Features

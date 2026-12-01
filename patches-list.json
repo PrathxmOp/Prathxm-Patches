@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.18.0-dev.1",
+  "version": "1.18.0",
   "patches": [
     {
       "name": "AMOLED black",
@@ -182,8 +182,8 @@
       "options": []
     },
     {
-      "name": "Custom Titles",
-      "description": "Applies custom chess titles (GM, IM, BM, etc.) and verified status from a remote database. DM PrathxmOp to get yours!",
+      "name": "Custom titles",
+      "description": "Applies custom chess titles (GM, IM, BM, etc.) and verified status from the remote database. DM PrathxmOp to request yours.",
       "default": true,
       "dependencies": [
         "BytecodePatch",
@@ -273,8 +273,8 @@
       "options": []
     },
     {
-      "name": "Global Crash Handler",
-      "description": "Catches uncaught exceptions and displays a custom crash screen with details to report issues.",
+      "name": "Global crash handler",
+      "description": "Catches uncaught exceptions and displays a detailed crash report screen with copy and GitHub issue reporting.",
       "default": true,
       "dependencies": [
         "ResourcePatch"
@@ -454,8 +454,8 @@
       "options": []
     },
     {
-      "name": "Prathxm Patches settings",
-      "description": "Adds a Prathxm Patches row at the top of the More tab, where the other patches of this bundle are switched on and off. Patches you did not select do not show up there.",
+      "name": "Prathxm Patches Settings",
+      "description": "Adds the redesigned Prathxm Patches dashboard at the top of the More tab with category filters, patch search, About/Credits screen, and Diagnostics (Force Crash).",
       "default": true,
       "dependencies": [
         "BytecodePatch",
