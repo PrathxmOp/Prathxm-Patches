@@ -1,3 +1,9 @@
+## [1.16.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.15.0...v1.16.0-dev.1) (2026-12-01)
+
+### ✨ New Features
+
+* **Chess.com:** update to 4.10.29, port new patches, and refine CrashActivity UI ([c4d26ac](https://github.com/PrathxmOp/Prathxm-Patches/commit/c4d26acef2208b3993578f3c4a39cec27759cce3))
+
 ## [1.15.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.14.0...v1.15.0) (2026-09-28)
 
 ### ✨ New Features
