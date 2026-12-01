@@ -1,3 +1,9 @@
+## [1.16.0-dev.4](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.3...v1.16.0-dev.4) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** rename More tab settings title to Prathxm Patches ([d35cb6e](https://github.com/PrathxmOp/Prathxm-Patches/commit/d35cb6e47c7eaeeee0a4d577928d754c6e8d07f0))
+
 ## [1.16.0-dev.3](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.2...v1.16.0-dev.3) (2026-12-01)
 
 ### ✨ New Features
