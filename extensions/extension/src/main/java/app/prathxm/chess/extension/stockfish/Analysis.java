@@ -55,6 +55,7 @@ public final class Analysis {
     private static final String LINES = "stockfish_lines";
     private static final String ARROWS = "stockfish_arrows";
     private static final String HIDE_OPPONENT_ARROWS = "stockfish_hide_opponent_arrows";
+    private static final String MATE_ANNOUNCEMENT = "stockfish_mate_announcement";
     private static final String BAR = "stockfish_bar";
     /** The engine holds its network in memory, so it stops when nothing has asked for a while. */
     private static final long IDLE_MS = 120_000;
@@ -268,6 +269,14 @@ public final class Analysis {
     public static void setHideOpponentArrows(boolean on) {
         SharedPreferences preferences = Features.preferences();
         if (preferences != null) preferences.edit().putBoolean(HIDE_OPPONENT_ARROWS, on).apply();
+    }
+
+    public static boolean mateAnnouncement() {
+        return Features.preferences().getBoolean(MATE_ANNOUNCEMENT, true);
+    }
+
+    public static void setMateAnnouncement(boolean show) {
+        Features.preferences().edit().putBoolean(MATE_ANNOUNCEMENT, show).apply();
     }
 
     public static boolean bar() {
