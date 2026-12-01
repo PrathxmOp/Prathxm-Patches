@@ -18,6 +18,9 @@
 
 ---
 
+> [!IMPORTANT]
+> **Fair Play Notice:** This repository does **not** promote or support cheating. **Stockfish analysis is strictly disabled in all live online games** and only runs on offline analysis boards, bot games, archived games, game explorer, and post-game reviews.
+
 ## 📖 About & Features
 
 Prathxm Patches embeds a native **Stockfish 19 NNUE** chess engine directly into the Chess.com Android app for fully offline analysis, bot practice, and game reviews. All engine analysis features are programmatically disabled during live human matches to ensure fair play.
