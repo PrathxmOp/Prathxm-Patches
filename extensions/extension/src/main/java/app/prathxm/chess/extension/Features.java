@@ -26,6 +26,7 @@ public final class Features {
     public static final String UNLIMITED_COACH = "unlimited_coach";
     public static final String PREMIUM_UNLOCK = "premium_unlock";
     public static final String GAME_REVIEW = "game_review";
+    public static final String CUSTOM_TITLES = "custom_titles";
 
     public static final String PAGE_HOME = "home";
     public static final String PAGE_TABS = "tabs";
@@ -96,14 +97,16 @@ public final class Features {
         new Feature(CUSTOM_TABS, "Look", "glyph_layout_list_bullet", "Bottom bar",
             "Choose the tabs between Home and More, and their order.",
             PAGE_TABS, Features::customTabsPatched),
+        new Feature(CUSTOM_TITLES, "Look", "glyph_membership_tier_diamond", "Custom titles",
+            "Applies custom chess titles (GM, IM, BM, etc.) and verified badges from the remote database.",
+            null, Features::customTitlesPatched),
         new Feature(SHORT_TIME_CONTROLS, "Games", "glyph_board_simple_badge_clock", "Time controls under a minute",
             "The custom time slider goes below one minute: 10, 15, 20, 30 and 45 seconds, with or "
                 + "without increment.",
             null, Features::shortTimeControlsPatched),
         new Feature(STOCKFISH, "Games", "glyph_device_chip", "Stockfish analysis",
-            "Stockfish 19 on your phone, offline: best-move arrows on finished games, the analysis boards, "
-                + "the game explorer and Game Review (in a Lichess review, on the moves Lichess didn't mark), "
-                + "and an eval bar where chess.com has none of its own. Never during a game or in puzzles.",
+            "Stockfish 19 offline: 3-color MultiPV arrows and eval bar on analysis boards, bot games, "
+                + "archived games, game explorer and Game Review. Long-press or double-tap the top bar.",
             PAGE_STOCKFISH, Features::stockfishPatched),
         new Feature(LICHESS_PUZZLES, "Games", "glyph_game_type_puzzle", "Lichess Puzzles",
             "Puzzles from Lichess is the Puzzles tab's big button: Lichess's puzzles in chess.com's "
@@ -165,6 +168,7 @@ public final class Features {
     public static boolean unlimitedCoachPatched() { return false; }
     public static boolean premiumUnlockPatched() { return false; }
     public static boolean gameReviewPatched() { return false; }
+    public static boolean customTitlesPatched() { return false; }
 
     public static List<Feature> patched() {
         List<Feature> list = new ArrayList<>();

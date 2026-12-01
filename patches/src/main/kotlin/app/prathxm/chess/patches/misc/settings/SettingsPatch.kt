@@ -22,9 +22,9 @@ private const val MORE_ENTRY = "${Constants.EXTENSION_PACKAGE}/settings/MoreEntr
 
 @Suppress("unused")
 val settingsPatch = bytecodePatch(
-    name = "Prathxm Patches settings",
-    description = "Adds a Prathxm Patches row at the top of the More tab, where the other patches " +
-        "of this bundle are switched on and off. Patches you did not select do not show up there.",
+    name = "Prathxm Patches Settings",
+    description = "Adds the redesigned Prathxm Patches dashboard at the top of the More tab with " +
+        "category filters, patch search, About/Credits screen, and Diagnostics (Force Crash).",
 ) {
     compatibleWith(Constants.COMPATIBILITY)
 

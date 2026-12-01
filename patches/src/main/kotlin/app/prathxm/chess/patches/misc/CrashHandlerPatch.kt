@@ -52,8 +52,9 @@ private val crashHandlerResourcePatch = resourcePatch {
 }
 
 val crashHandlerPatch = bytecodePatch(
-    name = "Global Crash Handler",
-    description = "Catches uncaught exceptions and displays a custom crash screen with details to report issues.",
+    name = "Global crash handler",
+    description = "Catches uncaught exceptions and displays a detailed crash report screen with copy " +
+        "and GitHub issue reporting.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_CHESS)
