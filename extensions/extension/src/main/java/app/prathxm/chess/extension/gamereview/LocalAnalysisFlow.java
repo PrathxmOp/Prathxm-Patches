@@ -368,11 +368,9 @@ final class LocalAnalysisFlow {
 
             // Tallies
             Class<?> mtClass = types.agd("$Tallies$MovesTally");
-            Constructor<?> mtConstructor = mtClass.getConstructor(
-                int.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class
-            );
-            Object whiteTally = mtConstructor.newInstance(wT[0], wT[1], wT[2], wT[3], wT[4], wT[5], wT[6], wT[7], wT[8], wT[9], wT[10]);
-            Object blackTally = mtConstructor.newInstance(bT[0], bT[1], bT[2], bT[3], bT[4], bT[5], bT[6], bT[7], bT[8], bT[9], bT[10]);
+            Constructor<?> mtConstructor = AppTypes.primaryCtor(mtClass);
+            Object whiteTally = newMovesTally(mtConstructor, wT);
+            Object blackTally = newMovesTally(mtConstructor, bT);
 
             Class<?> talliesClass = types.agd("$Tallies");
             Constructor<?> talliesConstructor = talliesClass.getConstructor(mtClass, mtClass, String.class, String.class);
@@ -640,6 +638,19 @@ final class LocalAnalysisFlow {
     private static Object newEval(Constructor<?> evalConstructor, boolean intFirst, List<String> pv) throws Exception {
         int cutoff = pvCutoff(pv);
         return intFirst ? evalConstructor.newInstance(cutoff, pv) : evalConstructor.newInstance(pv, cutoff);
+    }
+
+    private static Object newMovesTally(Constructor<?> mtConstructor, int[] counts) throws Exception {
+        Class<?>[] paramTypes = mtConstructor.getParameterTypes();
+        Object[] args = new Object[paramTypes.length];
+        for (int i = 0; i < paramTypes.length; i++) {
+            if (paramTypes[i] == int.class) {
+                args[i] = i < counts.length ? counts[i] : 0;
+            } else {
+                args[i] = AppTypes.defaultFor(paramTypes[i]);
+            }
+        }
+        return mtConstructor.newInstance(args);
     }
 
     private static Object getPositionAfter(Object csrmm) throws Exception {

@@ -257,6 +257,7 @@ public final class MorpheSettingsActivity extends Activity {
             list.addView(caption("No features were selected when this app was patched."));
             return;
         }
+        list.addView(heroCard(features), cardParams(8));
         for (String section : Features.SECTIONS) {
             LinearLayout group = null;
             for (Features.Feature feature : features) {
@@ -272,6 +273,54 @@ public final class MorpheSettingsActivity extends Activity {
             }
         }
         list.addView(caption("Only the features selected when the app was patched are listed."));
+    }
+
+    private LinearLayout heroCard(List<Features.Feature> features) {
+        int activeCount = 0;
+        for (Features.Feature f : features) {
+            if (Features.isEnabled(f.id)) activeCount++;
+        }
+
+        String patchVersion = "";
+        try {
+            Class<?> bc = Class.forName("app.prathxm.chess.extension.BuildConfig");
+            patchVersion = "v" + bc.getField("PATCH_VERSION").get(null);
+        } catch (Throwable ignored) {
+        }
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(cardColor);
+        bg.setCornerRadius(dp(16));
+        bg.setStroke(Math.max(1, dp(1)), (accent & 0x00FFFFFF) | 0x55000000);
+        hero.setBackground(bg);
+        hero.setPadding(dp(16), dp(14), dp(16), dp(14));
+
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView status = text(activeCount + " of " + features.size() + " patches active", 15, TEXT);
+        status.setTypeface(Typeface.DEFAULT_BOLD);
+        topRow.addView(status, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (!patchVersion.isEmpty()) {
+            TextView pill = text(patchVersion, 12, contrast(accent));
+            pill.setTypeface(Typeface.DEFAULT_BOLD);
+            pill.setPadding(dp(10), dp(4), dp(10), dp(4));
+            GradientDrawable pillBg = new GradientDrawable();
+            pillBg.setColor(accent | 0xFF000000);
+            pillBg.setCornerRadius(dp(12));
+            pill.setBackground(pillBg);
+            topRow.addView(pill);
+        }
+        hero.addView(topRow);
+
+        TextView tip = text("Tip: Long-press the top bar anywhere to open this menu", 12, TEXT_SECONDARY);
+        tip.setPadding(0, dp(6), 0, 0);
+        hero.addView(tip);
+        return hero;
     }
 
     private void renderHome() {
@@ -1255,7 +1304,8 @@ public final class MorpheSettingsActivity extends Activity {
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(cardColor);
-        shape.setCornerRadius(dp(14));
+        shape.setCornerRadius(dp(16));
+        shape.setStroke(Math.max(1, dp(1)), lineColor);
         card.setBackground(shape);
         card.setClipToOutline(true);
         return card;
@@ -1277,9 +1327,10 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     private TextView header(String value) {
-        TextView header = text(value, 14, accent);
+        TextView header = text(value.toUpperCase(Locale.ROOT), 12, accent);
         header.setTypeface(Typeface.DEFAULT_BOLD);
-        header.setPadding(dp(28), dp(22), dp(16), dp(8));
+        header.setLetterSpacing(0.06f);
+        header.setPadding(dp(24), dp(20), dp(16), dp(8));
         return header;
     }
 
