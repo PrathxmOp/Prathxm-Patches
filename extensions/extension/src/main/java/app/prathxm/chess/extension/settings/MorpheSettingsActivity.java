@@ -1190,7 +1190,15 @@ public final class MorpheSettingsActivity extends Activity {
 
         TextView title = text(titleText, 20, TEXT);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        if (page == null) glow(title);
+        if (page == null) {
+            glow(title);
+            title.setOnLongClickListener(v -> {
+                boolean enabled = !Analysis.isDeveloperMode();
+                Analysis.setDeveloperMode(enabled);
+                Toast.makeText(this, "Developer Mode: " + (enabled ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
+                return true;
+            });
+        }
         content.addView(title);
 
         toolbar.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
