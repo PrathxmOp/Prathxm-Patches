@@ -1,3 +1,9 @@
+## [1.17.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0...v1.17.0-dev.1) (2026-12-01)
+
+### ✨ New Features
+
+* **Chess.com:** add Show Mate Announcement banner & scrollable quick menu ([48bf9cd](https://github.com/PrathxmOp/Prathxm-Patches/commit/48bf9cd6e8d1704749d0a4eaf8a4b882b73dfd9b))
+
 ## [1.16.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.15.0...v1.16.0) (2026-12-01)
 
 ### 🐛 Bug Fixes

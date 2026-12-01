@@ -49,7 +49,8 @@ public final class QuickMenuDialog {
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
             ScrollView scroll = new ScrollView(activity);
-            scroll.setVerticalScrollBarEnabled(false);
+            scroll.setVerticalScrollBarEnabled(true);
+            scroll.setScrollbarFadingEnabled(false);
 
             LinearLayout root = new LinearLayout(activity);
             root.setOrientation(LinearLayout.VERTICAL);
@@ -156,6 +157,9 @@ public final class QuickMenuDialog {
             CheckBox hideOppoCb = addStyledCheckbox(activity, advContainer, "Hide Opponent Arrows",
                     Analysis.hideOpponentArrows(), accent, d);
 
+            CheckBox mateBannerCb = addStyledCheckbox(activity, advContainer, "Show Mate Announcement",
+                    Analysis.mateAnnouncement(), accent, d);
+
             CheckBox userArrowsCb = Features.arrowsPatched()
                     ? addStyledCheckbox(activity, advContainer, "Custom Arrows & Marks",
                     Features.isEnabled(Features.ARROWS), accent, d)
@@ -255,6 +259,7 @@ public final class QuickMenuDialog {
                 Features.setEnabled(Features.STOCKFISH, masterCb.isChecked());
                 Analysis.setArrows(arrowsCb.isChecked());
                 Analysis.setHideOpponentArrows(hideOppoCb.isChecked());
+                Analysis.setMateAnnouncement(mateBannerCb.isChecked());
                 Analysis.setBar(evalBarCb.isChecked());
                 Arrows.invalidateAll();
                 Analysis.setDepthIndex(selectedDepthIdx[0]);

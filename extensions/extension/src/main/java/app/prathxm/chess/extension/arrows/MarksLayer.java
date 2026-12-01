@@ -74,6 +74,9 @@ final class MarksLayer extends View {
             }
         }
         if (!Float.isNaN(marks.engineScore)) drawEval(canvas, size, flip);
+        if (marks.engineMate != 0 && app.prathxm.chess.extension.stockfish.Analysis.mateAnnouncement()) {
+            drawMateBanner(canvas, size, flip);
+        }
         paint.setColor(Arrows.ARROW_COLOR);
         for (int[] arrow : marks.arrows) drawArrow(canvas, arrow[0], arrow[1], size, flip);
         if (marks.drawing) {
@@ -103,6 +106,23 @@ final class MarksLayer extends View {
         rect.set(left, top, left + label.measureText(text) + 2 * pad, top + label.getTextSize() + 1.4f * pad);
         canvas.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, pill);
         canvas.drawText(text, left + pad, top + 0.7f * pad - label.ascent(), label);
+    }
+
+    private void drawMateBanner(Canvas canvas, float size, boolean flip) {
+        int mate = marks.engineMate;
+        boolean playerMates = flip ? mate < 0 : mate > 0;
+        String msg = (playerMates ? "Mate in " : "Opponent mates in ") + Math.abs(mate) + "!";
+        label.setTextSize(size * 0.24f);
+        float textW = label.measureText(msg);
+        float padX = size * 0.24f, padY = size * 0.12f;
+        float boxW = textW + 2 * padX;
+        float boxH = label.descent() - label.ascent() + 2 * padY;
+        float left = (size * 8 - boxW) / 2f;
+        float top = size * 0.16f;
+        paint.setColor(playerMates ? 0xE63D7A22 : 0xE6B71C1C);
+        canvas.drawRoundRect(left, top, left + boxW, top + boxH, boxH / 2f, boxH / 2f, paint);
+        label.setColor(0xFFFFFFFF);
+        canvas.drawText(msg, left + padX, top + padY - label.ascent(), label);
     }
 
     /** White's winning chances, 0 to 1, on Lichess's curve. */
