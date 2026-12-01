@@ -1,3 +1,9 @@
+## [1.16.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.1...v1.16.0-dev.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** fix VerifyError in MainApplication.onCreate() by using invoke-static/range after super.onCreate() ([bb86749](https://github.com/PrathxmOp/Prathxm-Patches/commit/bb8674916762a3318e9545cf5ce5064238fc02c0))
+
 ## [1.16.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.15.0...v1.16.0-dev.1) (2026-12-01)
 
 ### ✨ New Features
