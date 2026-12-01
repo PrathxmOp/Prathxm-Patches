@@ -26,6 +26,7 @@ public final class Features {
     public static final String UNLIMITED_COACH = "unlimited_coach";
     public static final String PREMIUM_UNLOCK = "premium_unlock";
     public static final String GAME_REVIEW = "game_review";
+    public static final String CUSTOM_TITLES = "custom_titles";
 
     public static final String PAGE_HOME = "home";
     public static final String PAGE_TABS = "tabs";
@@ -96,6 +97,9 @@ public final class Features {
         new Feature(CUSTOM_TABS, "Look", "glyph_layout_list_bullet", "Bottom bar",
             "Choose the tabs between Home and More, and their order.",
             PAGE_TABS, Features::customTabsPatched),
+        new Feature(CUSTOM_TITLES, "Look", "glyph_membership_tier_diamond", "Custom titles",
+            "Applies custom chess titles (GM, IM, BM, etc.) and verified badges from the remote database.",
+            null, Features::customTitlesPatched),
         new Feature(SHORT_TIME_CONTROLS, "Games", "glyph_board_simple_badge_clock", "Time controls under a minute",
             "The custom time slider goes below one minute: 10, 15, 20, 30 and 45 seconds, with or "
                 + "without increment.",
@@ -165,6 +169,7 @@ public final class Features {
     public static boolean unlimitedCoachPatched() { return false; }
     public static boolean premiumUnlockPatched() { return false; }
     public static boolean gameReviewPatched() { return false; }
+    public static boolean customTitlesPatched() { return false; }
 
     public static List<Feature> patched() {
         List<Feature> list = new ArrayList<>();

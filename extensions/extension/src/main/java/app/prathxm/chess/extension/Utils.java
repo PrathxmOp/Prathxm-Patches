@@ -18,6 +18,7 @@ import java.util.List;
 import app.prathxm.chess.extension.settings.GestureInterceptor;
 import app.prathxm.chess.extension.settings.Welcome;
 import app.prathxm.chess.extension.theme.Recolor;
+import app.prathxm.chess.extension.titles.CustomTitlesExtension;
 
 public final class Utils {
     public static final String TAG = "MorpheChessCom";
@@ -35,6 +36,7 @@ public final class Utils {
         if (application != null || app == null) return;
         application = app;
         app.registerActivityLifecycleCallbacks(new ActivityTracker());
+        CustomTitlesExtension.init();
     }
 
     public static Context context() {
