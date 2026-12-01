@@ -1,3 +1,9 @@
+## [1.16.0-dev.8](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.7...v1.16.0-dev.8) (2026-12-01)
+
+### ✨ New Features
+
+* **Chess.com:** redesign settings & quick menu, add bot/double-tap/opponent-arrow controls, Force Crash & credits ([cc9ffd8](https://github.com/PrathxmOp/Prathxm-Patches/commit/cc9ffd8fe105f63bf29ae69c33297f55aa2ed146))
+
 ## [1.16.0-dev.7](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.16.0-dev.6...v1.16.0-dev.7) (2026-12-01)
 
 ### 🐛 Bug Fixes
