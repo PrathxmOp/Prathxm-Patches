@@ -44,9 +44,9 @@ Control analysis quickly from anywhere inside Chess.com:
 ## 🩹 Patches
 
 <!-- PATCHES_START -->
-> **[v1.17.1-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.17.1-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
+> **[v1.18.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.18.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;22 patches total
 <details>
-<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;21 patches</summary>
+<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;22 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -62,6 +62,7 @@ Control analysis quickly from anywhere inside Chess.com:
 | [Arrows in games](#arrows-in-games) | Adds Arrows and Clear buttons to the game bars (live, daily, archived, pass and play, bots, coach). While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |  |
 | [Board colors](#board-colors) | Choose the board's square colors: your own, or one of chess.com's color themes, on every board of the app. In Prathxm Patches → Board colors. |  |
 | [Clone Chess.com](#clone-chess-com) | Changes the package name to com.chess.prathxm, allowing the patched app to be installed side-by-side with the original Chess.com app. |  |
+| [Custom Titles](#custom-titles) | Applies custom chess titles (GM, IM, BM, etc.) and verified status from a remote database. DM PrathxmOp to get yours! |  |
 | [Customize Home screen](#customize-home-screen) | Choose which tiles and sections the Home screen shows, and the order of the tiles. |  |
 | [Customize bottom bar](#customize-bottom-bar) | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train, Openings) and their order, in Prathxm Patches → Bottom bar. |  |
 | [Global Crash Handler](#global-crash-handler) | Catches uncaught exceptions and displays a custom crash screen with details to report issues. |  |
@@ -71,7 +72,7 @@ Control analysis quickly from anywhere inside Chess.com:
 | [No ads](#no-ads) | Banner, full-screen and game-over ads are not loaded or shown, and neither are their Remove Ads links: the app's own "ads enabled" state and the account's show-ads flag, which are off for members, stay off. |  |
 | [No rating prompts](#no-rating-prompts) | The app doesn't ask you to rate it on Google Play. Switch it in Prathxm Patches. |  |
 | [Prathxm Patches settings](#prathxm-patches-settings) | Adds a Prathxm Patches row at the top of the More tab, where the other patches of this bundle are switched on and off. Patches you did not select do not show up there. |  |
-| [Stockfish analysis](#stockfish-analysis) | Stockfish 19 on your phone, offline (arm64): best-move arrows on finished games, the analysis boards, the game explorer and Game Review (in a Lichess review, on the moves Lichess didn't mark), and an eval bar where chess.com has none of its own. It never shows while a game is being played or in puzzles. Patching downloads the official Stockfish 19 (80 MB) from Stockfish's GitHub, so it needs internet. |  |
+| [Stockfish analysis](#stockfish-analysis) | Stockfish 19 NNUE offline (arm64): 3-color MultiPV best-move arrows and eval bar on analysis boards, bot games, archived games, game explorer, and Game Review. Includes Hide Opponent Arrows, optional Mate Announcement banner, and long-press / double-tap top-bar controls. Never activates in live online human matches. Patching downloads Stockfish 19 (80 MB). |  |
 | [Time controls under a minute](#time-controls-under-a-minute) | The custom time slider goes below one minute: 10, 15, 20, 30 and 45 seconds, with or without increment, the way the website allows. Labels read "30 sec" and "0:30+1". |  |
 | [Unlimited Game Review](#unlimited-game-review) | Game Review asks who reviews the game: chess.com, Lichess's servers (online, with your Lichess account) or, with the Stockfish analysis patch, Stockfish on your phone (offline, no daily limit). The phone and Lichess judge moves the Lichess way (?! inaccuracies, ? mistakes, ?? blunders, accuracy and centipawn loss) in chess.com's own review screen, and the phone marks the moves Lichess leaves unmarked Best, Excellent or Good, as chess.com does. Finished games only; a live game on screen is never analyzed. |  |
 | [Unlimited Play Coach](#unlimited-play-coach) | Removes the one-free-game-per-day limit on Play Coach, a bot-only practice mode. |  |
