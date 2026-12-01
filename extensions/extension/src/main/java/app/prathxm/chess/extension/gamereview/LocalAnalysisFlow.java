@@ -635,12 +635,12 @@ final class LocalAnalysisFlow {
         return Math.max(0, Math.min(pv.size(), 8) - 1);
     }
 
-    private static Object newEval(Constructor<?> evalConstructor, boolean intFirst, List<String> pv) throws Exception {
+    static Object newEval(Constructor<?> evalConstructor, boolean intFirst, List<String> pv) throws Exception {
         int cutoff = pvCutoff(pv);
         return intFirst ? evalConstructor.newInstance(cutoff, pv) : evalConstructor.newInstance(pv, cutoff);
     }
 
-    private static Object newMovesTally(Constructor<?> mtConstructor, int[] counts) throws Exception {
+    static Object newMovesTally(Constructor<?> mtConstructor, int[] counts) throws Exception {
         Class<?>[] paramTypes = mtConstructor.getParameterTypes();
         Object[] args = new Object[paramTypes.length];
         for (int i = 0; i < paramTypes.length; i++) {
