@@ -130,8 +130,10 @@ Questions, feedback, or title claims? Reach out:
 
 ## 📜 Attribution & Credits
 
-This project includes implementations, fixes, and features derived from and ported from:
-- [**VenusIsJaded/Prathxm-Patches**](https://github.com/VenusIsJaded/Prathxm-Patches) (GPL-3.0) — Special thanks for opening book data integration, Lichess puzzle sound fixes, win-probability review math improvements, and coroutine flow bridge enhancements.
+This project is created and maintained by [**PrathxmOp**](https://github.com/PrathxmOp), and includes additional features, patches, and fixes derived from / ported from:
+- [**ImNoammm/Noams-Morphe-Patches**](https://github.com/ImNoammm/Noams-Morphe-Patches) (GPL-3.0) — Additional Chess.com patches and `4.10.29` updates (`Board Colors`, `AMOLED`, `Accent`, `Arcade`, `Arrows`, `Custom Home/Tabs`, `Lichess Puzzles`, `Game Review`).
+- [**VenusIsJaded/Prathxm-Patches**](https://github.com/VenusIsJaded/Prathxm-Patches) (GPL-3.0) — Opening book data integration, Lichess puzzle sound fixes, win-probability review math improvements, and coroutine flow bridge enhancements.
+- [**MorpheApp**](https://github.com/MorpheApp) — Morphe Patcher & extension framework.
 
 ---
 

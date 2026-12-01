@@ -6,7 +6,6 @@
 package app.prathxm.chess.extension.settings;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.view.GestureDetector;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -19,6 +18,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 import app.prathxm.chess.extension.Utils;
+import app.prathxm.chess.extension.stockfish.Analysis;
 
 /**
  * Opens Prathxm Patches settings when the user long-presses the top bar / Chess.com logo area.
@@ -54,9 +54,17 @@ public final class GestureInterceptor {
                         if (decor != null) {
                             decor.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                         }
-                        Intent intent = new Intent(activity, MorpheSettingsActivity.class);
-                        activity.startActivity(intent);
+                        QuickMenuDialog.show(activity);
                     }
+                }
+
+                @Override
+                public boolean onDoubleTap(MotionEvent e) {
+                    if (isInTopBar(activity, e)) {
+                        Analysis.toggleEverything(activity);
+                        return true;
+                    }
+                    return false;
                 }
             });
 

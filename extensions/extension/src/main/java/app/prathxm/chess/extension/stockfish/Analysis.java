@@ -35,7 +35,8 @@ public final class Analysis {
         "com.chess.features.analysis.selfengineless.AnalysisSelfEnginelessActivity",
         "com.chess.features.explorer.GameExplorerActivity",
         "com.chess.features.live.archive.ArchivedLiveGameActivity",
-        "com.chess.features.versusbots.archive.ArchivedBotGameActivityV2"
+        "com.chess.features.versusbots.archive.ArchivedBotGameActivityV2",
+        "com.chess.features.versusbots.game.BotGameActivityV2"
     ));
     private static final String REVIEW_SCREEN = "com.chess.gamereview.v2.GameReviewActivity";
     /**
@@ -53,6 +54,7 @@ public final class Analysis {
     private static final String DEPTH = "stockfish_depth";
     private static final String LINES = "stockfish_lines";
     private static final String ARROWS = "stockfish_arrows";
+    private static final String HIDE_OPPONENT_ARROWS = "stockfish_hide_opponent_arrows";
     private static final String BAR = "stockfish_bar";
     /** The engine holds its network in memory, so it stops when nothing has asked for a while. */
     private static final long IDLE_MS = 120_000;
@@ -69,6 +71,7 @@ public final class Analysis {
 
     /** The position the board shows now; older searches stop and their results are dropped. */
     private static volatile String wanted;
+    private static volatile Object lastPosition;
     private static WeakReference<View> wantedScreen = new WeakReference<>(null);
     private static volatile boolean searching;
     private static boolean failed;
@@ -85,9 +88,30 @@ public final class Analysis {
         return Features.stockfishPatched() && Features.isEnabled(Features.STOCKFISH);
     }
 
+    /** Toggles Stockfish arrows & eval bar on/off (double-tap top bar shortcut). */
+    public static void toggleEverything(Activity activity) {
+        if (!Features.stockfishPatched()) return;
+        boolean next = !Features.isEnabled(Features.STOCKFISH);
+        Features.setEnabled(Features.STOCKFISH, next);
+        if (!next) {
+            wanted = null;
+            if (searching) ENGINE.stopSearch();
+            if (activity != null && activity.getWindow() != null) {
+                Arrows.clearEngine(activity.getWindow().getDecorView());
+            }
+            Utils.toast("Stockfish hidden");
+        } else {
+            Utils.toast("Stockfish enabled");
+            Object pos = lastPosition;
+            if (pos != null) onPosition(pos);
+        }
+    }
+
     /** The board's view state got a new position. */
     public static void onPosition(Object position) {
-        if (position == null || !enabled()) return;
+        if (position == null) return;
+        lastPosition = position;
+        if (!enabled()) return;
         // The first position is set while the screen is still being created.
         Activity activity = Utils.topActivity();
         if (activity == null) return;
@@ -145,9 +169,10 @@ public final class Analysis {
         if (!fen.equals(wanted) || !result.valid()) return;
         int[][] moves = arrows() ? squares(result.moves) : new int[0][];
         float score = withBar && bar() ? result.score : Float.NaN;
+        boolean whiteTurn = fen.indexOf(" b ") < 0;
         MAIN.post(() -> {
             View view = screen.get();
-            if (view != null && fen.equals(wanted)) Arrows.showEngine(view, moves, score, result.mate, result.over);
+            if (view != null && fen.equals(wanted)) Arrows.showEngine(view, moves, score, result.mate, result.over, whiteTurn);
         });
     }
 
@@ -233,6 +258,16 @@ public final class Analysis {
         SharedPreferences preferences = Features.preferences();
         if (preferences != null) preferences.edit().putBoolean(ARROWS, on).apply();
         wanted = null;
+    }
+
+    public static boolean hideOpponentArrows() {
+        SharedPreferences preferences = Features.preferences();
+        return preferences == null || preferences.getBoolean(HIDE_OPPONENT_ARROWS, true);
+    }
+
+    public static void setHideOpponentArrows(boolean on) {
+        SharedPreferences preferences = Features.preferences();
+        if (preferences != null) preferences.edit().putBoolean(HIDE_OPPONENT_ARROWS, on).apply();
     }
 
     public static boolean bar() {

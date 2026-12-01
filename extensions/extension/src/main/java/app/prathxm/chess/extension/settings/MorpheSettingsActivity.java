@@ -4,6 +4,7 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -13,16 +14,23 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.animation.AccelerateDecelerateInterpolator;
+import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -79,6 +87,13 @@ public final class MorpheSettingsActivity extends Activity {
     private LinearLayout welcomeBar;
     private TextView welcomeButton;
     private static final String WELCOME_THANKS = "thanks", WELCOME_REVIEWS = "reviews", WELCOME_PUZZLES = "puzzles";
+    private static final String PAGE_ABOUT = "about";
+    private String selectedSection = "All";
+    private String searchQuery = "";
+    private boolean searchVisible = false;
+    private boolean tipDismissed = false;
+    private LinearLayout searchBar;
+    private EditText searchInput;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,6 +106,11 @@ public final class MorpheSettingsActivity extends Activity {
 
         bar = toolbar(title());
         root.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        searchBar = buildSearchBar();
+        searchBar.setVisibility(View.GONE);
+        root.addView(searchBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT));
 
         ScrollView scroll = new ScrollView(this);
@@ -186,6 +206,7 @@ public final class MorpheSettingsActivity extends Activity {
         if (Features.PAGE_PUZZLES.equals(page)) return "Lichess Puzzles";
         if (Features.PAGE_GAME_REVIEW.equals(page)) return "Game Review";
         if (Features.PAGE_WELCOME.equals(page)) return "Welcome";
+        if (PAGE_ABOUT.equals(page)) return "About";
         return TITLE;
     }
 
@@ -225,6 +246,7 @@ public final class MorpheSettingsActivity extends Activity {
         else if (Features.PAGE_PUZZLES.equals(page)) renderPuzzles();
         else if (Features.PAGE_GAME_REVIEW.equals(page)) renderGameReview();
         else if (Features.PAGE_WELCOME.equals(page)) renderWelcome();
+        else if (PAGE_ABOUT.equals(page)) renderAbout();
         else renderMain();
     }
 
@@ -258,21 +280,173 @@ public final class MorpheSettingsActivity extends Activity {
             return;
         }
         list.addView(heroCard(features), cardParams(8));
+        list.addView(chipBar(features));
+
+        String q = searchQuery.trim().toLowerCase(Locale.ROOT);
         for (String section : Features.SECTIONS) {
+            if (!"All".equals(selectedSection) && !section.equals(selectedSection)) continue;
             LinearLayout group = null;
             for (Features.Feature feature : features) {
                 if (!section.equals(feature.section)) continue;
+                if (!q.isEmpty()) {
+                    String t = feature.title == null ? "" : feature.title.toLowerCase(Locale.ROOT);
+                    String s = feature.summary == null ? "" : feature.summary.toLowerCase(Locale.ROOT);
+                    if (!t.contains(q) && !s.contains(q)) continue;
+                }
                 if (group == null) {
                     list.addView(header(section));
                     group = card();
                     list.addView(group, cardParams());
                 } else {
-                    group.addView(divider(56));
+                    group.addView(divider(72));
                 }
                 group.addView(featureRow(feature));
             }
         }
+        list.addView(aboutEntryCard(), cardParams(16));
         list.addView(caption("Only the features selected when the app was patched are listed."));
+
+        list.addView(header("Diagnostics"));
+        LinearLayout diag = card();
+        diag.addView(actionRow("Force Crash", "Test crash handler screen", () -> {
+            throw new RuntimeException("Test crash triggered from Prathxm Patches settings");
+        }));
+        list.addView(diag, cardParams());
+    }
+
+    private LinearLayout aboutEntryCard() {
+        LinearLayout card = card();
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(14), dp(16), dp(14));
+        row.setBackground(ripple());
+
+        View badge = iconBadge("glyph_info", accent);
+        row.addView(badge);
+
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tp.setMarginStart(dp(14));
+        row.addView(texts("About Prathxm Patches", "Version, shortcuts, links & credits"), tp);
+
+        View chevron = icon("glyph_arrow_chevron_right", TEXT_SECONDARY);
+        if (chevron == null) chevron = text("›", 22, TEXT_SECONDARY);
+        row.addView(chevron, new LinearLayout.LayoutParams(dp(20), dp(20)));
+
+        row.setOnClickListener(v -> open(PAGE_ABOUT));
+        card.addView(row);
+        return card;
+    }
+
+    private void renderAbout() {
+        String patchVersion = "";
+        try {
+            Class<?> bc = Class.forName("app.prathxm.chess.extension.BuildConfig");
+            patchVersion = "v" + bc.getField("PATCH_VERSION").get(null);
+        } catch (Throwable ignored) {
+        }
+
+        LinearLayout brand = card();
+        brand.setPadding(dp(20), dp(20), dp(20), dp(20));
+        brand.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        TextView name = text("Prathxm Patches", 22, TEXT);
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setGravity(Gravity.CENTER);
+        brand.addView(name);
+
+        if (!patchVersion.isEmpty()) {
+            TextView ver = text(patchVersion + " · Chess.com 4.10.29", 12, contrast(accent));
+            ver.setTypeface(Typeface.DEFAULT_BOLD);
+            ver.setPadding(dp(12), dp(4), dp(12), dp(4));
+            GradientDrawable pillBg = new GradientDrawable();
+            pillBg.setColor(accent | 0xFF000000);
+            pillBg.setCornerRadius(dp(12));
+            ver.setBackground(pillBg);
+            LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            vp.topMargin = dp(8);
+            brand.addView(ver, vp);
+        }
+
+        TextView desc = text("Custom Morphe patches for Chess.com — ad-free experience, offline Stockfish 19 analysis, Lichess Puzzles, and UI customization.", 13, TEXT_SECONDARY);
+        desc.setGravity(Gravity.CENTER);
+        desc.setPadding(0, dp(12), 0, 0);
+        brand.addView(desc);
+        list.addView(brand, cardParams(8));
+
+        list.addView(header("Gestures & Shortcuts"));
+        LinearLayout gestures = card();
+        gestures.addView(infoRow("Long-press top bar", "Opens the floating Quick Menu dialog on any screen"));
+        gestures.addView(divider(16));
+        gestures.addView(infoRow("Double-tap top bar", "Quickly hides or shows Stockfish arrows and eval bar"));
+        list.addView(gestures, cardParams());
+
+        list.addView(header("Links"));
+        LinearLayout links = card();
+        links.addView(urlRow("GitHub Repository", "github.com/PrathxmOp/Prathxm-Patches", "https://github.com/PrathxmOp/Prathxm-Patches"));
+        links.addView(divider(16));
+        links.addView(urlRow("Report an Issue", "Submit bugs or feature requests on GitHub", "https://github.com/PrathxmOp/Prathxm-Patches/issues/new"));
+        links.addView(divider(16));
+        links.addView(urlRow("Morphe", "morphe.software", "https://morphe.software"));
+        list.addView(links, cardParams());
+
+        list.addView(header("Credits"));
+        LinearLayout credits = card();
+        credits.addView(infoRow("PrathxmOp", "Original creator & maintainer (Base repo, Stockfish 19 NNUE, Crash Handler & Quick Menu)"));
+        credits.addView(divider(16));
+        credits.addView(infoRow("ImNoammm", "Additional Chess.com patches & 4.10.29 updates (Board Colors, AMOLED, Accent, Arcade, Arrows & Custom Home) — GPL-3.0"));
+        credits.addView(divider(16));
+        credits.addView(infoRow("MorpheApp", "Morphe Patcher & extension framework"));
+        credits.addView(divider(16));
+        credits.addView(infoRow("Stockfish & Lichess", "Stockfish 19 NNUE engine & Lichess puzzle/review APIs"));
+        list.addView(credits, cardParams());
+    }
+
+    private View infoRow(String title, String subtitle) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(dp(16), dp(12), dp(16), dp(12));
+        row.addView(texts(title, subtitle));
+        return row;
+    }
+
+    private View urlRow(String title, String subtitle, String url) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(12), dp(16), dp(12));
+        row.setBackground(ripple());
+        row.addView(texts(title, subtitle), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        View chevron = icon("glyph_arrow_chevron_right", TEXT_SECONDARY);
+        if (chevron == null) chevron = text("›", 22, TEXT_SECONDARY);
+        row.addView(chevron, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        row.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Throwable ignored) {
+            }
+        });
+        return row;
+    }
+
+    private View iconBadge(String iconName, int tint) {
+        LinearLayout box = new LinearLayout(this);
+        box.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor((tint & 0x00FFFFFF) | 0x22000000);
+        bg.setCornerRadius(dp(10));
+        box.setBackground(bg);
+        box.setLayoutParams(new LinearLayout.LayoutParams(dp(36), dp(36)));
+        View ic = icon(iconName, tint);
+        if (ic != null) {
+            box.addView(ic, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        } else {
+            TextView fallback = text("★", 16, tint);
+            fallback.setGravity(Gravity.CENTER);
+            box.addView(fallback);
+        }
+        return box;
     }
 
     private LinearLayout heroCard(List<Features.Feature> features) {
@@ -290,37 +464,200 @@ public final class MorpheSettingsActivity extends Activity {
 
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(cardColor);
-        bg.setCornerRadius(dp(16));
-        bg.setStroke(Math.max(1, dp(1)), (accent & 0x00FFFFFF) | 0x55000000);
-        hero.setBackground(bg);
-        hero.setPadding(dp(16), dp(14), dp(16), dp(14));
+        hero.setClipToOutline(true);
+
+        GradientDrawable baseBg = new GradientDrawable();
+        baseBg.setColor(cardColor);
+        baseBg.setCornerRadius(dp(20));
+        baseBg.setStroke(Math.max(1, dp(1)), lineColor);
+
+        Drawable checkerBg = new Drawable() {
+            private final Paint paint = new Paint();
+            @Override
+            public void draw(Canvas canvas) {
+                android.graphics.Rect b = getBounds();
+                int sq = dp(16);
+                int startX = b.width() / 3;
+                for (int y = b.top; y < b.bottom; y += sq) {
+                    int row = (y - b.top) / sq;
+                    for (int x = startX; x < b.right; x += sq) {
+                        int col = (x - startX) / sq;
+                        if (((row + col) & 1) == 0) {
+                            float t = (float) (x - startX) / Math.max(1, b.width() - startX);
+                            int alpha = Math.round(14 * Math.min(1f, t * 1.4f));
+                            paint.setColor((alpha << 24) | 0xFFFFFF);
+                            canvas.drawRect(x, y, Math.min(x + sq, b.right), Math.min(y + sq, b.bottom), paint);
+                        }
+                    }
+                }
+            }
+            @Override public void setAlpha(int alpha) {}
+            @Override public void setColorFilter(android.graphics.ColorFilter cf) {}
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+        hero.setBackground(new LayerDrawable(new Drawable[]{baseBg, checkerBg}));
+        hero.setPadding(dp(18), dp(16), dp(18), dp(14));
 
         LinearLayout topRow = new LinearLayout(this);
         topRow.setOrientation(LinearLayout.HORIZONTAL);
-        topRow.setGravity(Gravity.CENTER_VERTICAL);
+        topRow.setGravity(Gravity.TOP);
 
-        TextView status = text(activeCount + " of " + features.size() + " patches active", 15, TEXT);
+        LinearLayout titleCol = new LinearLayout(this);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        TextView label = text("PATCH STATUS", 11, TEXT_SECONDARY);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setLetterSpacing(0.08f);
+        titleCol.addView(label);
+
+        TextView status = text(activeCount + " of " + features.size() + " patches active", 20, TEXT);
         status.setTypeface(Typeface.DEFAULT_BOLD);
-        topRow.addView(status, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        status.setPadding(0, dp(4), dp(12), 0);
+        titleCol.addView(status);
+        topRow.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         if (!patchVersion.isEmpty()) {
             TextView pill = text(patchVersion, 12, contrast(accent));
             pill.setTypeface(Typeface.DEFAULT_BOLD);
-            pill.setPadding(dp(10), dp(4), dp(10), dp(4));
+            pill.setPadding(dp(12), dp(5), dp(12), dp(5));
             GradientDrawable pillBg = new GradientDrawable();
             pillBg.setColor(accent | 0xFF000000);
-            pillBg.setCornerRadius(dp(12));
+            pillBg.setCornerRadius(dp(14));
             pill.setBackground(pillBg);
             topRow.addView(pill);
         }
         hero.addView(topRow);
 
-        TextView tip = text("Tip: Long-press the top bar anywhere to open this menu", 12, TEXT_SECONDARY);
-        tip.setPadding(0, dp(6), 0, 0);
-        hero.addView(tip);
+        // Progress bar
+        LinearLayout track = new LinearLayout(this);
+        track.setOrientation(LinearLayout.HORIZONTAL);
+        GradientDrawable trackBg = new GradientDrawable();
+        trackBg.setColor(0xFF2C2C2E);
+        trackBg.setCornerRadius(dp(3));
+        track.setBackground(trackBg);
+        LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(5));
+        trackLp.setMargins(0, dp(14), 0, 0);
+        View fill = new View(this);
+        GradientDrawable fillBg = new GradientDrawable();
+        fillBg.setColor(accent | 0xFF000000);
+        fillBg.setCornerRadius(dp(3));
+        fill.setBackground(fillBg);
+        float ratio = features.isEmpty() ? 0f : (float) activeCount / features.size();
+        track.addView(fill, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, Math.max(0.02f, ratio)));
+        if (ratio < 1f) {
+            View rest = new View(this);
+            track.addView(rest, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f - ratio));
+        }
+        hero.addView(track, trackLp);
+
+        if (!tipDismissed) {
+            View sep = new View(this);
+            sep.setBackgroundColor(lineColor);
+            LinearLayout.LayoutParams sepLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
+            sepLp.setMargins(0, dp(14), 0, dp(10));
+            hero.addView(sep, sepLp);
+
+            LinearLayout tipRow = new LinearLayout(this);
+            tipRow.setOrientation(LinearLayout.HORIZONTAL);
+            tipRow.setGravity(Gravity.CENTER_VERTICAL);
+
+            TextView infoDot = text("ⓘ", 15, accent | 0xFF000000);
+            infoDot.setPadding(0, 0, dp(8), 0);
+            tipRow.addView(infoDot);
+
+            TextView tip = text("Tip: Long-press the top bar anywhere to open quick menu", 12, TEXT_SECONDARY);
+            tip.setSingleLine(true);
+            tip.setEllipsize(TextUtils.TruncateAt.END);
+            tipRow.addView(tip, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView closeTip = text("✕", 13, TEXT_SECONDARY);
+            closeTip.setPadding(dp(10), dp(2), dp(2), dp(2));
+            closeTip.setOnClickListener(v -> {
+                tipDismissed = true;
+                render();
+            });
+            tipRow.addView(closeTip);
+            hero.addView(tipRow);
+        }
         return hero;
+    }
+
+    private View chipBar(List<Features.Feature> features) {
+        HorizontalScrollView scroll = new HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setClipToPadding(false);
+        scroll.setPadding(dp(12), dp(14), dp(12), dp(4));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(filterChip("All (" + features.size() + ")", "All"));
+        for (String section : Features.SECTIONS) {
+            boolean hasAny = false;
+            for (Features.Feature f : features) {
+                if (section.equals(f.section)) {
+                    hasAny = true;
+                    break;
+                }
+            }
+            if (hasAny) row.addView(filterChip(section, section));
+        }
+        scroll.addView(row);
+        return scroll;
+    }
+
+    private TextView filterChip(String label, String sectionKey) {
+        boolean selected = sectionKey.equals(selectedSection);
+        TextView chip = text(label, 13, selected ? (accent | 0xFF000000) : TEXT_SECONDARY);
+        chip.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        chip.setPadding(dp(16), dp(8), dp(16), dp(8));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(20));
+        if (selected) {
+            bg.setColor((accent & 0x00FFFFFF) | 0x26000000);
+            bg.setStroke(Math.max(1, dp(1)), accent | 0xFF000000);
+        } else {
+            bg.setColor(cardColor);
+            bg.setStroke(Math.max(1, dp(1)), lineColor);
+        }
+        chip.setBackground(bg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(dp(8));
+        chip.setLayoutParams(lp);
+        chip.setOnClickListener(v -> {
+            selectedSection = sectionKey;
+            render();
+        });
+        return chip;
+    }
+
+    private LinearLayout buildSearchBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(12), dp(6), dp(12), dp(6));
+
+        searchInput = new EditText(this);
+        searchInput.setHint("Search patches...");
+        searchInput.setHintTextColor(TEXT_SECONDARY);
+        searchInput.setTextColor(TEXT);
+        searchInput.setTextSize(14f);
+        searchInput.setSingleLine(true);
+        searchInput.setPadding(dp(14), dp(10), dp(14), dp(10));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF1C1C1E);
+        bg.setCornerRadius(dp(12));
+        bg.setStroke(Math.max(1, dp(1)), 0xFF2C2C2E);
+        searchInput.setBackground(bg);
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchQuery = s == null ? "" : s.toString();
+                if (page == null) render();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+        bar.addView(searchInput, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return bar;
     }
 
     private void renderHome() {
@@ -1015,19 +1352,53 @@ public final class MorpheSettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(64));
+        row.setMinimumHeight(dp(72));
 
         LinearLayout main = new LinearLayout(this);
         main.setOrientation(LinearLayout.HORIZONTAL);
         main.setGravity(Gravity.CENTER_VERTICAL);
-        main.setPadding(dp(16), dp(12), dp(8), dp(12));
-        main.setMinimumHeight(dp(64));
+        main.setPadding(dp(16), dp(14), dp(10), dp(14));
+        main.setMinimumHeight(dp(72));
         main.setBackground(ripple());
-        View icon = icon(feature.icon, accent);
-        if (icon != null) main.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+
+        View badge = iconBadge(feature.icon, accent);
+        main.addView(badge);
+
+        LinearLayout textCol = new LinearLayout(this);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+
+        TextView titleView = text(feature.title, 16, TEXT);
+        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+        titleView.setSingleLine(true);
+        titleView.setEllipsize(TextUtils.TruncateAt.END);
+        textCol.addView(titleView);
+
+        if (NEED_RESTART.contains(feature.id)) {
+            TextView restartBadge = text("↺ Restart", 11, 0xFFF5B041);
+            restartBadge.setTypeface(Typeface.DEFAULT_BOLD);
+            restartBadge.setPadding(dp(8), dp(2), dp(8), dp(2));
+            GradientDrawable rbBg = new GradientDrawable();
+            rbBg.setColor(0xFF3A290D);
+            rbBg.setCornerRadius(dp(10));
+            restartBadge.setBackground(rbBg);
+            LinearLayout.LayoutParams rbLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rbLp.setMargins(0, dp(4), 0, dp(2));
+            textCol.addView(restartBadge, rbLp);
+        }
+
+        if (feature.summary != null) {
+            TextView detail = text(feature.summary, 13, TEXT_SECONDARY);
+            detail.setMaxLines(2);
+            detail.setEllipsize(TextUtils.TruncateAt.END);
+            detail.setPadding(0, dp(3), 0, 0);
+            textCol.addView(detail);
+        }
+
         LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        textParams.setMarginStart(icon != null ? dp(16) : 0);
-        main.addView(texts(feature.title, feature.summary), textParams);
+        textParams.setMarginStart(dp(14));
+        main.addView(textCol, textParams);
+
         if (feature.page != null) {
             View chevron = icon("glyph_arrow_chevron_right", TEXT_SECONDARY);
             if (chevron == null) chevron = text("›", 22, TEXT_SECONDARY);
@@ -1037,14 +1408,16 @@ public final class MorpheSettingsActivity extends Activity {
         }
         row.addView(main, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        View separator = new View(this);
+        separator.setBackgroundColor(lineColor);
+        row.addView(separator, new LinearLayout.LayoutParams(Math.max(1, dp(1)), dp(36)));
+
         Switch toggle = toggle(Features.isEnabled(feature.id), checked -> {
             Features.setEnabled(feature.id, checked);
             if (NEED_RESTART.contains(feature.id)) restartNeeded();
+            else renderMainRefreshHero();
         });
         if (feature.page != null) {
-            View separator = new View(this);
-            separator.setBackgroundColor(lineColor);
-            row.addView(separator, new LinearLayout.LayoutParams(Math.max(1, dp(1)), dp(36)));
             main.setOnClickListener(view -> open(feature.page));
         } else {
             main.setOnClickListener(view -> toggle.toggle());
@@ -1052,9 +1425,18 @@ public final class MorpheSettingsActivity extends Activity {
         LinearLayout.LayoutParams switchParams = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         switchParams.setMarginStart(dp(12));
-        switchParams.setMarginEnd(dp(12));
+        switchParams.setMarginEnd(dp(14));
         row.addView(toggle, switchParams);
         return row;
+    }
+
+    private void renderMainRefreshHero() {
+        if (page != null || list.getChildCount() == 0) return;
+        List<Features.Feature> features = Features.patched();
+        if (!features.isEmpty() && list.getChildAt(0) instanceof LinearLayout) {
+            list.removeViewAt(0);
+            list.addView(heroCard(features), 0, cardParams(8));
+        }
     }
 
     private LinearLayout texts(String title, String summary) {
@@ -1184,10 +1566,41 @@ public final class MorpheSettingsActivity extends Activity {
         return toggle;
     }
 
-    private static void tint(Switch toggle, int color) {
-        int[][] states = {new int[] {android.R.attr.state_checked}, new int[] {}};
-        toggle.setThumbTintList(new ColorStateList(states, new int[] {color | 0xFF000000, 0xFFD0CFCD}));
-        toggle.setTrackTintList(new ColorStateList(states, new int[] {(color & 0xFFFFFF) | 0x80000000, 0x55FFFFFF}));
+    private void tint(Switch toggle, int color) {
+        int active = color | 0xFF000000;
+        int pad = dp(4);
+        GradientDrawable thumbOn = new GradientDrawable();
+        thumbOn.setShape(GradientDrawable.OVAL);
+        thumbOn.setColor(0xFF141414);
+        thumbOn.setSize(dp(22), dp(22));
+
+        GradientDrawable thumbOff = new GradientDrawable();
+        thumbOff.setShape(GradientDrawable.OVAL);
+        thumbOff.setColor(0xFF8E8E93);
+        thumbOff.setSize(dp(22), dp(22));
+
+        StateListDrawable thumb = new StateListDrawable();
+        thumb.addState(new int[]{android.R.attr.state_checked}, new InsetDrawable(thumbOn, pad, pad, pad, pad));
+        thumb.addState(new int[]{}, new InsetDrawable(thumbOff, pad, pad, pad, pad));
+        toggle.setThumbDrawable(thumb);
+
+        GradientDrawable trackOn = new GradientDrawable();
+        trackOn.setColor(active);
+        trackOn.setCornerRadius(dp(16));
+        trackOn.setSize(dp(50), dp(30));
+
+        GradientDrawable trackOff = new GradientDrawable();
+        trackOff.setColor(0xFF2C2C2E);
+        trackOff.setCornerRadius(dp(16));
+        trackOff.setSize(dp(50), dp(30));
+
+        StateListDrawable track = new StateListDrawable();
+        track.addState(new int[]{android.R.attr.state_checked}, trackOn);
+        track.addState(new int[]{}, trackOff);
+        toggle.setTrackDrawable(track);
+        toggle.setSwitchMinWidth(dp(50));
+        toggle.setThumbTextPadding(0);
+        toggle.setShowText(false);
     }
 
     private View arrow(boolean up, Runnable action) {
@@ -1230,21 +1643,80 @@ public final class MorpheSettingsActivity extends Activity {
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
 
         LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.HORIZONTAL);
         content.setGravity(Gravity.CENTER_VERTICAL);
         content.setMinimumHeight(dp(56));
+        content.setPadding(0, 0, dp(8), 0);
 
         View back = backButton();
         back.setOnClickListener(view -> goBack());
-        content.addView(back, new LinearLayout.LayoutParams(dp(page == null ? 48 : 56), dp(56)));
+        content.addView(back, new LinearLayout.LayoutParams(dp(48), dp(56)));
 
         TextView title = text(titleText, 20, TEXT);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        if (page == null) glow(title);
-        content.addView(title);
+        title.setSingleLine(true);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        content.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (page == null) {
+            View searchBtn = vectorAction("search", TEXT);
+            searchBtn.setBackground(ripple());
+            searchBtn.setOnClickListener(v -> {
+                searchVisible = !searchVisible;
+                searchBar.setVisibility(searchVisible ? View.VISIBLE : View.GONE);
+                if (!searchVisible && searchInput != null) {
+                    searchInput.setText("");
+                }
+            });
+            content.addView(searchBtn, new LinearLayout.LayoutParams(dp(44), dp(48)));
+
+            View aboutBtn = vectorAction("info", TEXT);
+            aboutBtn.setBackground(ripple());
+            aboutBtn.setOnClickListener(v -> open(PAGE_ABOUT));
+            content.addView(aboutBtn, new LinearLayout.LayoutParams(dp(44), dp(48)));
+        }
 
         toolbar.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT));
         return toolbar;
+    }
+
+    private View vectorAction(String kind, int color) {
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER);
+        iv.setImageDrawable(new Drawable() {
+            private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override
+            public void draw(Canvas c) {
+                int w = getBounds().width();
+                int h = getBounds().height();
+                float cx = w / 2f;
+                float cy = h / 2f;
+                p.setColor(color);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                if ("search".equals(kind)) {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(dp(2));
+                    float r = dp(7);
+                    c.drawCircle(cx - dp(2), cy - dp(2), r, p);
+                    c.drawLine(cx + dp(3), cy + dp(3), cx + dp(8), cy + dp(8), p);
+                } else {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(dp(1.8f));
+                    c.drawCircle(cx, cy, dp(9), p);
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawCircle(cx, cy - dp(4), dp(1.2f), p);
+                    p.setStyle(Paint.Style.STROKE);
+                    c.drawLine(cx, cy - dp(1), cx, cy + dp(5), p);
+                }
+            }
+            @Override public int getIntrinsicWidth() { return dp(24); }
+            @Override public int getIntrinsicHeight() { return dp(24); }
+            @Override public void setAlpha(int alpha) {}
+            @Override public void setColorFilter(android.graphics.ColorFilter cf) {}
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        });
+        return iv;
     }
 
     /** The main title glows in the accent colour, softly pulsing. */

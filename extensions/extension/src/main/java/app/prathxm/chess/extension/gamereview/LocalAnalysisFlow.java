@@ -395,15 +395,13 @@ final class LocalAnalysisFlow {
             Class<?> glyphsClass = types.agd("$ReportCard$Report$Glyphs");
 
             Constructor<?> rcConstructor = rcClass.getConstructor(repClass, repClass, String.class);
-            Constructor<?> repConstructor = repClass.getConstructor(Integer.class, glyphsClass, List.class);
+            Constructor<?> repConstructor = AppTypes.primaryCtor(repClass);
             Constructor<?> glyphsConstructor = glyphsClass.getConstructor(String.class, String.class, String.class);
 
-            Object whiteReport = repConstructor.newInstance(0, glyphsConstructor.newInstance(
-                phaseGlyph(data.whitePhases[0]), phaseGlyph(data.whitePhases[1]), phaseGlyph(data.whitePhases[2])),
-                new ArrayList<>());
-            Object blackReport = repConstructor.newInstance(0, glyphsConstructor.newInstance(
-                phaseGlyph(data.blackPhases[0]), phaseGlyph(data.blackPhases[1]), phaseGlyph(data.blackPhases[2])),
-                new ArrayList<>());
+            Object whiteReport = newReport(repConstructor, glyphsClass, glyphsConstructor.newInstance(
+                phaseGlyph(data.whitePhases[0]), phaseGlyph(data.whitePhases[1]), phaseGlyph(data.whitePhases[2])));
+            Object blackReport = newReport(repConstructor, glyphsClass, glyphsConstructor.newInstance(
+                phaseGlyph(data.blackPhases[0]), phaseGlyph(data.blackPhases[1]), phaseGlyph(data.blackPhases[2])));
 
             String summary = LichessMath.summary(opening != null ? opening.name : null,
                 data.whiteAccuracy, data.whiteAcpl, data.whiteMarks[0], data.whiteMarks[1], data.whiteMarks[2],
@@ -651,6 +649,26 @@ final class LocalAnalysisFlow {
             }
         }
         return mtConstructor.newInstance(args);
+    }
+
+    static Object newReport(Constructor<?> repConstructor, Class<?> glyphsClass, Object glyphs) throws Exception {
+        Class<?>[] paramTypes = repConstructor.getParameterTypes();
+        Object[] args = new Object[paramTypes.length];
+        boolean usedRating = false;
+        for (int i = 0; i < paramTypes.length; i++) {
+            Class<?> t = paramTypes[i];
+            if (t == Integer.class) {
+                args[i] = usedRating ? null : 0;
+                usedRating = true;
+            } else if (t == glyphsClass) {
+                args[i] = glyphs;
+            } else if (t == List.class) {
+                args[i] = new ArrayList<>();
+            } else {
+                args[i] = AppTypes.defaultFor(t);
+            }
+        }
+        return repConstructor.newInstance(args);
     }
 
     private static Object getPositionAfter(Object csrmm) throws Exception {

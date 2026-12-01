@@ -22,8 +22,8 @@ final class MarksLayer extends View {
     private static final float HEAD_LENGTH = 8 * 0.045f;
     private static final float HEAD_HALF_WIDTH = 8 * 0.065f / 2;
     private static final float TAIL_PADDING = 8 * 0.045f;
-    /** Stockfish's lines, best first: blue, fading for the weaker ones. */
-    private static final int[] ENGINE_COLORS = {0xCC1D6FD6, 0x801D6FD6, 0x501D6FD6};
+    /** Stockfish's lines, best first: green (best), blue (2nd), amber (3rd). */
+    private static final int[] ENGINE_COLORS = {0xCC81B64C, 0xBB2196F3, 0xAAFF9800};
 
     private final ViewGroup pieceView;
     private final View board;
@@ -66,10 +66,12 @@ final class MarksLayer extends View {
             }
             return;
         }
-        int[][] engine = marks.engineMoves;
-        for (int i = engine.length - 1; i >= 0; i--) {
-            paint.setColor(ENGINE_COLORS[Math.min(i, ENGINE_COLORS.length - 1)]);
-            drawArrow(canvas, engine[i][0], engine[i][1], size, flip);
+        if (!app.prathxm.chess.extension.stockfish.Analysis.hideOpponentArrows() || marks.engineWhiteTurn != flip) {
+            int[][] engine = marks.engineMoves;
+            for (int i = engine.length - 1; i >= 0; i--) {
+                paint.setColor(ENGINE_COLORS[Math.min(i, ENGINE_COLORS.length - 1)]);
+                drawArrow(canvas, engine[i][0], engine[i][1], size, flip);
+            }
         }
         if (!Float.isNaN(marks.engineScore)) drawEval(canvas, size, flip);
         paint.setColor(Arrows.ARROW_COLOR);
