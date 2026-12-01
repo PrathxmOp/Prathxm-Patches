@@ -1,3 +1,9 @@
+## [1.17.1-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.17.1-dev.1...v1.17.1-dev.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **CI:** pin semantic-release ^25.0.9 and add issues/PR write permissions ([a7e40fe](https://github.com/PrathxmOp/Prathxm-Patches/commit/a7e40fe9dc187a3428408336e739cc60c1b4def2))
+
 ## [1.17.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.17.0...v1.17.1-dev.1) (2026-12-01)
 
 ### 🐛 Bug Fixes
