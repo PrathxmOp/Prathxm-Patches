@@ -830,8 +830,6 @@ public final class MorpheSettingsActivity extends Activity {
 
         if (feature.summary != null) {
             TextView detail = text(feature.summary, 13, TEXT_SECONDARY);
-            detail.setMaxLines(2);
-            detail.setEllipsize(TextUtils.TruncateAt.END);
             detail.setPadding(0, dp(3), 0, 0);
             textCol.addView(detail);
         }
