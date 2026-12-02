@@ -27,6 +27,8 @@ public final class Features {
     public static final String PREMIUM_UNLOCK = "premium_unlock";
     public static final String GAME_REVIEW = "game_review";
     public static final String CUSTOM_TITLES = "custom_titles";
+    public static final String BLINDFOLD = "blindfold";
+    public static final String ZEN_MODE = "zen_mode";
 
     public static final String PAGE_HOME = "home";
     public static final String PAGE_TABS = "tabs";
@@ -145,6 +147,12 @@ public final class Features {
         new Feature(NO_RATING_PROMPTS, "Less clutter", "glyph_element_star_hollow", "No rating prompts",
             "The app doesn't ask you to rate it on Google Play.",
             null, Features::noRatingPromptsPatched),
+        new Feature(BLINDFOLD, "Board", "glyph_board_simple_brush", "Blindfold mode",
+            "Hides all pieces on the board while keeping squares, coordinates, highlights and moves active.",
+            null, Features::blindfoldPatched),
+        new Feature(ZEN_MODE, "Games", "glyph_circle_fill_contrast", "Zen mode",
+            "Hides player and opponent ratings during live games to reduce rating anxiety.",
+            null, Features::zenModePatched),
     };
 
     private Features() {}
@@ -169,6 +177,8 @@ public final class Features {
     public static boolean premiumUnlockPatched() { return false; }
     public static boolean gameReviewPatched() { return false; }
     public static boolean customTitlesPatched() { return false; }
+    public static boolean blindfoldPatched() { return false; }
+    public static boolean zenModePatched() { return false; }
 
     public static List<Feature> patched() {
         List<Feature> list = new ArrayList<>();
@@ -177,8 +187,9 @@ public final class Features {
     }
 
     public static boolean isEnabled(String id) {
+        boolean defaultValue = !BLINDFOLD.equals(id) && !ZEN_MODE.equals(id);
         SharedPreferences preferences = preferences();
-        return preferences == null || preferences.getBoolean(id, true);
+        return preferences == null ? defaultValue : preferences.getBoolean(id, defaultValue);
     }
 
     public static void setEnabled(String id, boolean enabled) {

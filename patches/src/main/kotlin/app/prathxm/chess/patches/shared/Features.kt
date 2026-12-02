@@ -1,12 +1,11 @@
 package app.prathxm.chess.patches.shared
 
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstructions
-import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.mutableClassDefBy
 
 /** Makes the extension's `Features.<marker>()` return true, so Prathxm Patches lists the feature. */
-context(context: BytecodePatchContext)
 internal fun markFeaturePatched(marker: String) {
-    context.mutableClassDefBy(Constants.FEATURES).methods.first { it.name == marker }
+    mutableClassDefBy(Constants.FEATURES).methods.first { it.name == marker }
         .replaceInstructions(
             0,
             """

@@ -72,6 +72,9 @@ final class MarksLayer extends View {
                 paint.setColor(ENGINE_COLORS[Math.min(i, ENGINE_COLORS.length - 1)]);
                 drawArrow(canvas, engine[i][0], engine[i][1], size, flip);
             }
+        } else if (app.prathxm.chess.extension.stockfish.Analysis.threatArrow() && marks.engineMoves.length > 0) {
+            paint.setColor(0xCCE53935);
+            drawArrow(canvas, marks.engineMoves[0][0], marks.engineMoves[0][1], size, flip);
         }
         if (!Float.isNaN(marks.engineScore)) drawEval(canvas, size, flip);
         if (marks.engineMate != 0 && app.prathxm.chess.extension.stockfish.Analysis.mateAnnouncement()) {

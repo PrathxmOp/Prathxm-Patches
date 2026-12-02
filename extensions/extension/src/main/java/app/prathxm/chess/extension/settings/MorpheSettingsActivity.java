@@ -838,6 +838,15 @@ public final class MorpheSettingsActivity extends Activity {
         show.addView(divider(16));
         show.addView(switchRow("Eval bar", "Who's better, and by how much, on the board's left edge.", Analysis.bar(),
             Analysis::setBar));
+        show.addView(divider(16));
+        show.addView(switchRow("Hide opponent arrows", "Hide Stockfish arrows on the opponent's turn.",
+            Analysis.hideOpponentArrows(), Analysis::setHideOpponentArrows));
+        show.addView(divider(16));
+        show.addView(switchRow("Opponent threat arrow", "Show the opponent's top threat in red when opponent arrows are hidden.",
+            Analysis.threatArrow(), Analysis::setThreatArrow));
+        show.addView(divider(16));
+        show.addView(switchRow("Mate announcement", "Show a banner when a forced checkmate is found.",
+            Analysis.mateAnnouncement(), Analysis::setMateAnnouncement));
 
         list.addView(header("Lines"));
         list.addView(segments(new String[]{"1", "2", "3"}, Analysis.lines() - 1, index -> Analysis.setLines(index + 1)),
