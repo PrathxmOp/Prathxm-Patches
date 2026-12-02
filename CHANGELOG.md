@@ -1,3 +1,9 @@
+## [1.19.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.19.0...v1.19.1-dev.1) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** handle missing UI state classes gracefully in Custom titles ([84f79a4](https://github.com/PrathxmOp/Prathxm-Patches/commit/84f79a4e90649f72773b5be8a5befddcdac9d90e))
+
 ## [1.19.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.18.0...v1.19.0) (2026-12-01)
 
 ### ✨ New Features
