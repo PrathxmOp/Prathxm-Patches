@@ -1,4 +1,8 @@
 package app.prathxm.chess.patches.premium
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -6,7 +10,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.prathxm.chess.patches.home.HomeContentToStringFingerprint
 import app.prathxm.chess.patches.misc.settings.MoreMenuStateToStringFingerprint
@@ -39,15 +42,14 @@ private fun Method.offerCast(offerType: String): Int {
     }
 }
 
-context(context: BytecodePatchContext)
 private fun findMethod(description: String, predicate: (ClassDef, Method) -> Boolean): MutableMethod {
     val found = mutableListOf<Pair<ClassDef, Method>>()
-    context.classDefForEach { classDef ->
+    classDefForEach { classDef ->
         classDef.methods.forEach { method -> if (predicate(classDef, method)) found += classDef to method }
     }
     val (classDef, method) = found.singleOrNull()
         ?: throw PatchException("Expected one $description, found ${found.size}")
-    return context.mutableClassDefBy(classDef).methods.first {
+    return mutableClassDefBy(classDef).methods.first {
         it.name == method.name && it.parameterTypes == method.parameterTypes && it.returnType == method.returnType
     }
 }
@@ -66,7 +68,7 @@ private fun MutableMethod.nullOffer(index: Int, register: String, offerType: Str
 )
 
 @Suppress("unused")
-val hidePremiumPatch = bytecodePatch(
+val hidePremiumPatch = patch(
     name = "Hide Premium-only content",
     description = "Free accounts no longer see what only Premium members can use: Premium-only " +
         "bots are not listed, and the Home diamond and sale banner, the More banner and Membership " +

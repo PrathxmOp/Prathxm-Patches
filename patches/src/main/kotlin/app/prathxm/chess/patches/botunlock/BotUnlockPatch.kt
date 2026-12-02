@@ -7,9 +7,11 @@
 
 package app.prathxm.chess.patches.botunlock
 
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
@@ -21,7 +23,7 @@ private const val BOT_UNLOCK = "${Constants.EXTENSION_PACKAGE}/botunlock/BotUnlo
 private const val PERSONALITY_BOT = "Lcom/chess/features/versusbots/Bot\$PersonalityBot;"
 
 @Suppress("unused")
-val botUnlockPatch = bytecodePatch(
+val botUnlockPatch = patch(
     name = "Unlock all bots",
     description = "Every bot in Versus Bots can be played, including ones only Premium members may play.",
 ) {

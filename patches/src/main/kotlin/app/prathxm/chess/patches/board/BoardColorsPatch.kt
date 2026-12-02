@@ -1,10 +1,11 @@
 package app.prathxm.chess.patches.board
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
 import app.prathxm.chess.patches.shared.markFeaturePatched
@@ -34,7 +35,7 @@ internal object DarkAndLightSquaresToStringFingerprint : Fingerprint(
 )
 
 @Suppress("unused")
-val boardColorsPatch = bytecodePatch(
+val boardColorsPatch = patch(
     name = "Board colors",
     description = "Choose the board's square colors: your own, or one of chess.com's color " +
         "themes, on every board of the app. In Prathxm Patches → Board colors.",

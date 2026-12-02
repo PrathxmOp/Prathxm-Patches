@@ -20,6 +20,9 @@ import android.widget.TextView;
 import app.prathxm.chess.extension.BuildConfig;
 import app.prathxm.chess.extension.Features;
 import app.prathxm.chess.extension.arrows.Arrows;
+import app.prathxm.chess.extension.board.Blindfold;
+import app.prathxm.chess.extension.board.Coordinates;
+import app.prathxm.chess.extension.misc.KeepScreenOn;
 import app.prathxm.chess.extension.stockfish.Analysis;
 import app.prathxm.chess.extension.theme.Accent;
 import app.prathxm.chess.extension.theme.Amoled;
@@ -71,8 +74,34 @@ public final class QuickMenuDialog {
             title.setTextSize(20f);
             title.setTypeface(Typeface.DEFAULT_BOLD);
             title.setTextColor(TEXT_PRIMARY);
-            title.setPadding(0, 0, 0, Math.round(12 * d));
+            title.setPadding(0, 0, 0, Math.round(8 * d));
             root.addView(title);
+
+            // Quick Actions row (Copy FEN | Open in Lichess)
+            if (Features.stockfishPatched()) {
+                LinearLayout quickRow = new LinearLayout(activity);
+                quickRow.setOrientation(LinearLayout.HORIZONTAL);
+                quickRow.setPadding(0, 0, 0, Math.round(8 * d));
+
+                TextView copyFenBtn = createPillButton(activity, "Copy FEN", d, Amoled.enabled());
+                copyFenBtn.setOnClickListener(v -> Analysis.copyFen(activity));
+                LinearLayout.LayoutParams copyLp = new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                copyLp.setMargins(0, 0, Math.round(6 * d), 0);
+                quickRow.addView(copyFenBtn, copyLp);
+
+                TextView lichessBtn = createPillButton(activity, "Open in Lichess", d, Amoled.enabled());
+                lichessBtn.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    Analysis.openInLichess(activity);
+                });
+                LinearLayout.LayoutParams lichessLp = new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                lichessLp.setMargins(Math.round(6 * d), 0, 0, 0);
+                quickRow.addView(lichessBtn, lichessLp);
+
+                root.addView(quickRow);
+            }
 
             // Section 1: Analysis & Display
             addSectionHeader(activity, root, "ANALYSIS & DISPLAY", accent, d);
@@ -157,6 +186,9 @@ public final class QuickMenuDialog {
             CheckBox hideOppoCb = addStyledCheckbox(activity, advContainer, "Hide Opponent Arrows",
                     Analysis.hideOpponentArrows(), accent, d);
 
+            CheckBox threatArrowCb = addStyledCheckbox(activity, advContainer, "Show Opponent Threat Arrow",
+                    Analysis.threatArrow(), accent, d);
+
             CheckBox mateBannerCb = addStyledCheckbox(activity, advContainer, "Show Mate Announcement",
                     Analysis.mateAnnouncement(), accent, d);
 
@@ -168,6 +200,21 @@ public final class QuickMenuDialog {
             CheckBox coachCb = Features.unlimitedCoachPatched()
                     ? addStyledCheckbox(activity, advContainer, "Unlimited Coach",
                     Features.isEnabled(Features.UNLIMITED_COACH), accent, d)
+                    : null;
+
+            CheckBox blindfoldCb = Features.blindfoldPatched()
+                    ? addStyledCheckbox(activity, advContainer, "Blindfold Mode",
+                    Blindfold.enabled(), accent, d)
+                    : null;
+
+            CheckBox keepAwakeCb = Features.keepScreenOnPatched()
+                    ? addStyledCheckbox(activity, advContainer, "Keep Screen On",
+                    KeepScreenOn.enabled(), accent, d)
+                    : null;
+
+            CheckBox coordsCb = Features.coordinatesPatched()
+                    ? addStyledCheckbox(activity, advContainer, "All-Square Coordinates",
+                    Coordinates.enabled(), accent, d)
                     : null;
 
             TextView allSettingsLink = new TextView(activity);
@@ -259,6 +306,7 @@ public final class QuickMenuDialog {
                 Features.setEnabled(Features.STOCKFISH, masterCb.isChecked());
                 Analysis.setArrows(arrowsCb.isChecked());
                 Analysis.setHideOpponentArrows(hideOppoCb.isChecked());
+                Analysis.setThreatArrow(threatArrowCb.isChecked());
                 Analysis.setMateAnnouncement(mateBannerCb.isChecked());
                 Analysis.setBar(evalBarCb.isChecked());
                 Arrows.invalidateAll();
@@ -266,6 +314,9 @@ public final class QuickMenuDialog {
                 Analysis.setLines(selectedLines[0]);
                 if (userArrowsCb != null) Features.setEnabled(Features.ARROWS, userArrowsCb.isChecked());
                 if (coachCb != null) Features.setEnabled(Features.UNLIMITED_COACH, coachCb.isChecked());
+                if (blindfoldCb != null) Blindfold.setEnabled(blindfoldCb.isChecked());
+                if (keepAwakeCb != null) KeepScreenOn.setEnabled(keepAwakeCb.isChecked());
+                if (coordsCb != null) Coordinates.setEnabled(coordsCb.isChecked());
                 dialog.dismiss();
             });
             btnRow.addView(saveBtn);
@@ -283,6 +334,22 @@ public final class QuickMenuDialog {
             }
             dialog.show();
         } catch (Throwable ignored) {}
+    }
+
+    private static TextView createPillButton(Activity activity, String label, float d, boolean amoled) {
+        TextView btn = new TextView(activity);
+        btn.setText(label);
+        btn.setTextSize(13f);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setTextColor(TEXT_PRIMARY);
+        btn.setGravity(Gravity.CENTER);
+        btn.setPadding(Math.round(12 * d), Math.round(8 * d), Math.round(12 * d), Math.round(8 * d));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(amoled ? 0xFF1A1A1A : 0xFF312E2B);
+        bg.setCornerRadius(8 * d);
+        bg.setStroke(Math.max(1, Math.round(1 * d)), DIVIDER);
+        btn.setBackground(bg);
+        return btn;
     }
 
     private static String depthText(int idx) {

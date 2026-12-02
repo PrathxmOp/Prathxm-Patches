@@ -1,8 +1,12 @@
 package app.prathxm.chess.extension.stockfish;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -55,6 +59,7 @@ public final class Analysis {
     private static final String LINES = "stockfish_lines";
     private static final String ARROWS = "stockfish_arrows";
     private static final String HIDE_OPPONENT_ARROWS = "stockfish_hide_opponent_arrows";
+    private static final String THREAT_ARROW = "stockfish_threat_arrow";
     private static final String MATE_ANNOUNCEMENT = "stockfish_mate_announcement";
     private static final String BAR = "stockfish_bar";
     /** The engine holds its network in memory, so it stops when nothing has asked for a while. */
@@ -275,6 +280,52 @@ public final class Analysis {
 
     public static void setMateAnnouncement(boolean show) {
         Features.preferences().edit().putBoolean(MATE_ANNOUNCEMENT, show).apply();
+    }
+
+    public static boolean threatArrow() {
+        SharedPreferences preferences = Features.preferences();
+        return preferences != null && preferences.getBoolean(THREAT_ARROW, false);
+    }
+
+    public static void setThreatArrow(boolean on) {
+        SharedPreferences preferences = Features.preferences();
+        if (preferences != null) preferences.edit().putBoolean(THREAT_ARROW, on).apply();
+        Arrows.invalidateAll();
+    }
+
+    public static String currentFen() {
+        String w = wanted;
+        if (w != null) return w;
+        Object pos = lastPosition;
+        return pos == null ? null : fen(pos);
+    }
+
+    public static void copyFen(Activity activity) {
+        String fen = currentFen();
+        if (fen == null) {
+            Utils.toast("No board position found");
+            return;
+        }
+        Context c = activity != null ? activity : Utils.context();
+        if (c == null) return;
+        ClipboardManager cm = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("FEN", fen));
+            Utils.toast("FEN copied");
+        }
+    }
+
+    public static void openInLichess(Activity activity) {
+        String fen = currentFen();
+        if (fen == null) {
+            Utils.toast("No board position found");
+            return;
+        }
+        Context c = activity != null ? activity : Utils.context();
+        if (c == null) return;
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://lichess.org/analysis/" + fen.replace(' ', '_')));
+        if (!(c instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        c.startActivity(intent);
     }
 
     public static boolean bar() {

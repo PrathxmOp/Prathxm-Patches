@@ -1,8 +1,8 @@
 package app.prathxm.chess.patches.premium
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
@@ -12,7 +12,7 @@ private const val PREMIUM_UNLOCK = "${Constants.EXTENSION_PACKAGE}/premium/Premi
 private const val PREMIUM_STATUS = "Lcom/chess/entities/PremiumStatus;"
 
 @Suppress("unused")
-val premiumUnlockPatch = bytecodePatch(
+val premiumUnlockPatch = patch(
     name = "Unlock Premium content",
     description = "The app's own premium-tier check always answers with the top tier, so content " +
         "gated on it (lessons, drills, insights, themes, puzzle-rush extras and anything else " +

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import app.prathxm.chess.extension.misc.KeepScreenOn;
 import app.prathxm.chess.extension.settings.GestureInterceptor;
 import app.prathxm.chess.extension.settings.Welcome;
 import app.prathxm.chess.extension.theme.Recolor;
@@ -157,6 +158,7 @@ public final class Utils {
         public void onActivityResumed(Activity activity) {
             resumedActivity = new WeakReference<>(activity);
             GestureInterceptor.attach(activity);
+            KeepScreenOn.apply(activity);
             Welcome.onScreenShown(activity);
         }
 

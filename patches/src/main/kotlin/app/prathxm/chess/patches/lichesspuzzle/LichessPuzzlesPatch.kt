@@ -1,11 +1,16 @@
 package app.prathxm.chess.patches.lichesspuzzle
 
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -71,7 +76,7 @@ private const val HUB_USER = "Lcom/chess/features/puzzles/home/ui/n0;"
 private const val UNIT = "sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;\nreturn-object v0"
 private const val NOTHING = "const/4 v0, 0x0\nreturn-object v0"
 
-private val lichessPuzzlesResourcePatch = resourcePatch(
+private val lichessPuzzlesResourcePatch = patch(
     description = "Adds the Puzzles tab button's text.",
 ) {
     execute {
@@ -102,7 +107,7 @@ private fun List<Instruction>.literalBefore(index: Int, register: Int): Int? =
         ?.let { (this[it] as? NarrowLiteralInstruction)?.narrowLiteral }
 
 @Suppress("unused")
-val lichessPuzzlesPatch = bytecodePatch(
+val lichessPuzzlesPatch = patch(
     name = "Lichess Puzzles",
     description = "Puzzles from Lichess becomes the Puzzles tab's big button, with chess.com's Solve " +
         "Puzzles above it. Lichess's puzzles play in chess.com's own puzzle screen (board, coach, sounds), " +

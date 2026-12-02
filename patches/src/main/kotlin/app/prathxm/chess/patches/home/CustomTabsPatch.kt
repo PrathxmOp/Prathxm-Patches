@@ -1,10 +1,12 @@
 package app.prathxm.chess.patches.home
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
 import app.prathxm.chess.patches.shared.fieldReference
@@ -26,7 +28,7 @@ internal object NavigationBarStateToStringFingerprint : Fingerprint(
 )
 
 @Suppress("unused")
-val customTabsPatch = bytecodePatch(
+val customTabsPatch = patch(
     name = "Customize bottom bar",
     description = "Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train, Openings) and " +
         "their order, in Prathxm Patches → Bottom bar.",

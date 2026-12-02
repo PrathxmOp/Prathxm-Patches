@@ -12,6 +12,7 @@ import java.util.Locale;
 
 import app.prathxm.chess.extension.board.Board;
 import app.prathxm.chess.extension.board.BoardViews;
+import app.prathxm.chess.extension.board.Coordinates;
 
 /**
  * A board's marked squares (under the pieces) or arrows (over the resting pieces), in the
@@ -59,6 +60,7 @@ final class MarksLayer extends View {
         if (size <= 0) return;
         boolean flip = BoardViews.flip(board);
         if (!arrows) {
+            if (Coordinates.enabled()) drawAllCoordinates(canvas, size, flip);
             paint.setColor(Arrows.SQUARE_COLOR);
             for (int square : marks.squares) {
                 float left = Board.left(square, flip, size), top = Board.top(square, flip, size);
@@ -72,6 +74,9 @@ final class MarksLayer extends View {
                 paint.setColor(ENGINE_COLORS[Math.min(i, ENGINE_COLORS.length - 1)]);
                 drawArrow(canvas, engine[i][0], engine[i][1], size, flip);
             }
+        } else if (app.prathxm.chess.extension.stockfish.Analysis.threatArrow() && marks.engineMoves.length > 0) {
+            paint.setColor(0xCCE53935);
+            drawArrow(canvas, marks.engineMoves[0][0], marks.engineMoves[0][1], size, flip);
         }
         if (!Float.isNaN(marks.engineScore)) drawEval(canvas, size, flip);
         if (marks.engineMate != 0 && app.prathxm.chess.extension.stockfish.Analysis.mateAnnouncement()) {
@@ -88,6 +93,23 @@ final class MarksLayer extends View {
         if (marks.drawing && marks.start != Board.NONE && marks.current != Board.NONE && marks.current != marks.start) {
             drawArrow(canvas, marks.start, marks.current, size, flip);
         }
+    }
+
+    private void drawAllCoordinates(Canvas canvas, float size, boolean flip) {
+        label.setTextSize(size * 0.17f);
+        float padX = size * 0.07f;
+        float padY = size * 0.06f - label.ascent();
+        for (int square = 0; square < 64; square++) {
+            int file = square % 8;
+            int rank = square / 8;
+            boolean isLight = ((file + rank) & 1) == 1;
+            label.setColor(isLight ? 0x66000000 : 0x66FFFFFF);
+            float left = Board.left(square, flip, size);
+            float top = Board.top(square, flip, size);
+            String coord = String.valueOf((char) ('a' + file)) + (char) ('1' + rank);
+            canvas.drawText(coord, left + padX, top + padY, label);
+        }
+        label.setColor(0xFFFFFFFF);
     }
 
     /** A bar on the board's left edge, White's share growing from White's side, and the score. */

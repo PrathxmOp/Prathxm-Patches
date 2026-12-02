@@ -27,6 +27,9 @@ public final class Features {
     public static final String PREMIUM_UNLOCK = "premium_unlock";
     public static final String GAME_REVIEW = "game_review";
     public static final String CUSTOM_TITLES = "custom_titles";
+    public static final String BLINDFOLD = "blindfold";
+    public static final String KEEP_SCREEN_ON = "keep_screen_on";
+    public static final String COORDINATES = "coordinates";
 
     public static final String PAGE_HOME = "home";
     public static final String PAGE_TABS = "tabs";
@@ -145,6 +148,15 @@ public final class Features {
         new Feature(NO_RATING_PROMPTS, "Less clutter", "glyph_element_star_hollow", "No rating prompts",
             "The app doesn't ask you to rate it on Google Play.",
             null, Features::noRatingPromptsPatched),
+        new Feature(BLINDFOLD, "Board", "glyph_board_simple_brush", "Blindfold mode",
+            "Hides all pieces on the board while keeping squares, coordinates, highlights and moves active.",
+            null, Features::blindfoldPatched),
+        new Feature(KEEP_SCREEN_ON, "Games", "glyph_board_simple_badge_clock", "Keep screen on",
+            "Keeps the screen awake whenever Chess.com is open.",
+            null, Features::keepScreenOnPatched),
+        new Feature(COORDINATES, "Board", "glyph_board_simple_brush", "All-square coordinates",
+            "Shows subtle a1–h8 notation on every square of the board.",
+            null, Features::coordinatesPatched),
     };
 
     private Features() {}
@@ -169,6 +181,9 @@ public final class Features {
     public static boolean premiumUnlockPatched() { return false; }
     public static boolean gameReviewPatched() { return false; }
     public static boolean customTitlesPatched() { return false; }
+    public static boolean blindfoldPatched() { return false; }
+    public static boolean keepScreenOnPatched() { return false; }
+    public static boolean coordinatesPatched() { return false; }
 
     public static List<Feature> patched() {
         List<Feature> list = new ArrayList<>();
@@ -177,8 +192,9 @@ public final class Features {
     }
 
     public static boolean isEnabled(String id) {
+        boolean defaultValue = !BLINDFOLD.equals(id) && !COORDINATES.equals(id);
         SharedPreferences preferences = preferences();
-        return preferences == null || preferences.getBoolean(id, true);
+        return preferences == null ? defaultValue : preferences.getBoolean(id, defaultValue);
     }
 
     public static void setEnabled(String id, boolean enabled) {

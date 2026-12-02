@@ -1,11 +1,12 @@
 package app.prathxm.chess.patches.misc.settings
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableField.Companion.toMutable
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.prathxm.chess.patches.misc.extension.extensionHookPatch
@@ -21,7 +22,7 @@ private const val MORE_KEY = "Lcom/chess/home/more/MoreMenuItemKey;"
 private const val MORE_ENTRY = "${Constants.EXTENSION_PACKAGE}/settings/MoreEntry;"
 
 @Suppress("unused")
-val settingsPatch = bytecodePatch(
+val settingsPatch = patch(
     name = "Prathxm Patches Settings",
     description = "Adds the redesigned Prathxm Patches dashboard at the top of the More tab with " +
         "category filters, patch search, About/Credits screen, and Diagnostics (Force Crash).",

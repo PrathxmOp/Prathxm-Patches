@@ -5,16 +5,17 @@
 
 package app.prathxm.chess.patches.misc
 
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.patch
+
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
-import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.patch.resourcePatch
 import app.prathxm.chess.patches.shared.Constants.COMPATIBILITY_CHESS
 import app.prathxm.chess.patches.shared.indexOfFirstOrThrow
 import app.prathxm.chess.patches.misc.extension.MainApplicationOnCreateFingerprint
 import com.android.tools.smali.dexlib2.Opcode
 import org.w3c.dom.Element
 
-private val crashHandlerResourcePatch = resourcePatch {
+private val crashHandlerResourcePatch = patch {
     compatibleWith(COMPATIBILITY_CHESS)
     finalize {
         document("AndroidManifest.xml").use { document ->
@@ -51,7 +52,7 @@ private val crashHandlerResourcePatch = resourcePatch {
     }
 }
 
-val crashHandlerPatch = bytecodePatch(
+val crashHandlerPatch = patch(
     name = "Global crash handler",
     description = "Catches uncaught exceptions and displays a detailed crash report screen with copy " +
         "and GitHub issue reporting.",

@@ -1,4 +1,7 @@
 package app.prathxm.chess.patches.timecontrol
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
@@ -6,7 +9,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
@@ -40,7 +42,7 @@ private fun MethodReference.isQuantityString() =
         parameterTypes.map { it.toString() }.take(3) == listOf("I", "I", "[Ljava/lang/Object;")
 
 @Suppress("unused")
-val shortTimeControlsPatch = bytecodePatch(
+val shortTimeControlsPatch = patch(
     name = "Time controls under a minute",
     description = "The custom time slider goes below one minute: 10, 15, 20, 30 and 45 seconds, " +
         "with or without increment, the way the website allows. Labels read \"30 sec\" and \"0:30+1\".",

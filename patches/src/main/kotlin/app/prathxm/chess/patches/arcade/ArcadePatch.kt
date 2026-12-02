@@ -1,5 +1,10 @@
 package app.prathxm.chess.patches.arcade
 
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
@@ -7,7 +12,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.prathxm.chess.patches.misc.settings.settingsPatch
@@ -89,7 +93,7 @@ private fun MutableMethod.beforeEveryReturn(smali: String) {
 }
 
 @Suppress("unused")
-val arcadePatch = bytecodePatch(
+val arcadePatch = patch(
     name = "Arcade animations",
     description = "Adds the chess.com website's Arcade piece animations to every board: light " +
         "trails, bursts when a piece is picked up, dropped or captured, a flash on check, " +

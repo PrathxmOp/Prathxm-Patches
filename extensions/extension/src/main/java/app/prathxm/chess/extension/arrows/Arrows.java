@@ -18,6 +18,7 @@ import app.prathxm.chess.extension.Features;
 import app.prathxm.chess.extension.Utils;
 import app.prathxm.chess.extension.board.Board;
 import app.prathxm.chess.extension.board.BoardViews;
+import app.prathxm.chess.extension.board.Coordinates;
 import app.prathxm.chess.extension.stockfish.Analysis;
 
 /**
@@ -80,9 +81,9 @@ public final class Arrows {
         return Features.arrowsPatched() && Features.isEnabled(Features.ARROWS);
     }
 
-    /** The marks layers carry Stockfish's arrows and eval bar too. */
+    /** The marks layers carry Stockfish's arrows, eval bar, and coordinates too. */
     private static boolean layersWanted() {
-        return enabled() || Analysis.enabled();
+        return enabled() || Analysis.enabled() || Coordinates.enabled();
     }
 
     /** The newer (v2) board, once built: its piece view gets the marks layers. */
