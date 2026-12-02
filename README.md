@@ -26,9 +26,9 @@
 Prathxm Patches embeds a native **Stockfish 19 NNUE** chess engine directly into the Chess.com Android app for fully offline analysis, bot practice, and game reviews. All engine analysis features are programmatically disabled during live human matches to ensure fair play.
 
 ### 🌟 Key Features
-- **Local Stockfish 19 NNUE & Unlimited Game Review**: Centipawn evaluation, 3-color MultiPV best-move arrows, Win/Draw/Loss tracking, move classification, ELO estimation, Bot game arrows, Hide Opponent Arrows (default ON), and optional Mate Announcement banner.
+- **Local Stockfish 19 NNUE & Unlimited Game Review**: Centipawn evaluation, 3-color MultiPV best-move arrows, Win/Draw/Loss tracking, move classification, ELO estimation, Bot game arrows, Hide Opponent Arrows (default ON), optional Opponent Threat Arrow, Mate Announcement banner, and Quick Menu **Copy FEN / Open in Lichess** actions.
 - **Offline Lichess Puzzles**: Complete puzzle journey map featuring offline puzzles, rating tracking, and thematic practice.
-- **Look, Board & Navigation Customization**: AMOLED black theme, custom Accent color, custom Board square colors, Arcade animations, and customizable Home screen & bottom navigation tabs.
+- **Look, Board & Navigation Customization**: AMOLED black theme, custom Accent color, custom Board square colors, Arcade animations, **Blindfold mode**, **All-square coordinates**, **Keep screen on**, and customizable Home screen & bottom navigation tabs.
 - **Ad-Free UI & Unlocked Bots**: Removes banner, interstitial, and game-over ads, unlocks Versus Bots & Play Coach, and includes a built-in Global Crash Handler.
 - **Redesigned Settings & About UI**: Searchable patch dashboard under **More → Prathxm Patches** with category filters, restart indicators, About/Credits screen, and Diagnostics (`Force Crash`).
 
@@ -47,9 +47,9 @@ Control analysis quickly from anywhere inside Chess.com:
 ## 🩹 Patches
 
 <!-- PATCHES_START -->
-> **[v1.20.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.20.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;24 patches total
+> **[v1.19.1](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.19.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;25 patches total
 <details>
-<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;24 patches</summary>
+<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;25 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -61,6 +61,7 @@ Control analysis quickly from anywhere inside Chess.com:
 |----------|----------------|-----------|
 | [AMOLED black](#amoled-black) | Pure black backgrounds instead of chess.com's dark gray, in the newer and the older screens. Switch it in Prathxm Patches (then restart the app). |  |
 | [Accent color](#accent-color) | Your own color in place of chess.com's green, chosen in Prathxm Patches → Accent color: buttons, highlights, icons and text of the app. |  |
+| [All-square coordinates](#all-square-coordinates) | Adds an All-square coordinates toggle in Prathxm Patches and the Quick Menu that shows subtle a1–h8 notation on every square of the board. |  |
 | [Arcade animations](#arcade-animations) | Adds the chess.com website's Arcade piece animations to every board: light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. Switch it in Prathxm Patches. |  |
 | [Arrows in games](#arrows-in-games) | Adds Arrows and Clear buttons to the game bars (live, daily, archived, pass and play, bots, coach). While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |  |
 | [Blindfold mode](#blindfold-mode) | Adds a Blindfold mode toggle in Prathxm Patches and the Quick Menu that hides all pieces on the board while keeping squares, coordinates and moves active. |  |
@@ -71,6 +72,7 @@ Control analysis quickly from anywhere inside Chess.com:
 | [Customize bottom bar](#customize-bottom-bar) | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train, Openings) and their order, in Prathxm Patches → Bottom bar. |  |
 | [Global crash handler](#global-crash-handler) | Catches uncaught exceptions and displays a detailed crash report screen with copy and GitHub issue reporting. |  |
 | [Hide Premium-only content](#hide-premium-only-content) | Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Home diamond and sale banner, the More banner and Membership row and the Settings Upgrade row are gone. Nothing is unlocked. |  |
+| [Keep screen on](#keep-screen-on) | Keeps the screen awake whenever Chess.com is open. Switch it in Prathxm Patches. |  |
 | [Lichess Puzzles](#lichess-puzzles) | Puzzles from Lichess becomes the Puzzles tab's big button, with chess.com's Solve Puzzles above it. Lichess's puzzles play in chess.com's own puzzle screen (board, coach, sounds), rated on the phone the way Lichess rates them; nothing is sent to chess.com. |  |
 | [Limits as toasts](#limits-as-toasts) | When a free limit is reached (Game Review, puzzles, lessons, drills, videos…) a short toast says so instead of a full-screen Premium offer, and promotional pop-ups are not shown. Nothing is unlocked: the limits stay exactly as they are. |  |
 | [No ads](#no-ads) | Banner, full-screen and game-over ads are not loaded or shown, and neither are their Remove Ads links: the app's own "ads enabled" state and the account's show-ads flag, which are off for members, stay off. |  |
@@ -82,7 +84,6 @@ Control analysis quickly from anywhere inside Chess.com:
 | [Unlimited Play Coach](#unlimited-play-coach) | Removes the one-free-game-per-day limit on Play Coach, a bot-only practice mode. |  |
 | [Unlock Premium content](#unlock-premium-content) | The app's own premium-tier check always answers with the top tier, so content gated on it (lessons, drills, insights, themes, puzzle-rush extras and anything else that reads the account's tier) treats the account as a member. The server still decides what you may actually play online. |  |
 | [Unlock all bots](#unlock-all-bots) | Every bot in Versus Bots can be played, including ones only Premium members may play. |  |
-| [Zen mode](#zen-mode) | Adds a Zen mode toggle in Prathxm Patches and the Quick Menu that hides player and opponent ratings during live games. |  |
 
 </details>
 

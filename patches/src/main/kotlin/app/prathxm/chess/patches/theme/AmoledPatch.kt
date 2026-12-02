@@ -1,10 +1,12 @@
 package app.prathxm.chess.patches.theme
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
 import app.prathxm.chess.patches.shared.markFeaturePatched
@@ -39,7 +41,7 @@ private val ROLES = mapOf(
 )
 
 @Suppress("unused")
-val amoledPatch = bytecodePatch(
+val amoledPatch = patch(
     name = "AMOLED black",
     description = "Pure black backgrounds instead of chess.com's dark gray, in the newer and the " +
         "older screens. Switch it in Prathxm Patches (then restart the app).",

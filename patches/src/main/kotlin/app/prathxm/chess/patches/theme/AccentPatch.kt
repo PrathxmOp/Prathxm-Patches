@@ -1,9 +1,11 @@
 package app.prathxm.chess.patches.theme
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
 import app.prathxm.chess.patches.shared.markFeaturePatched
@@ -21,7 +23,7 @@ private val GREENS = listOf(
 )
 
 @Suppress("unused")
-val accentPatch = bytecodePatch(
+val accentPatch = patch(
     name = "Accent color",
     description = "Your own color in place of chess.com's green, chosen in Prathxm Patches → " +
         "Accent color: buttons, highlights, icons and text of the app.",

@@ -67,8 +67,8 @@ public final class MorpheSettingsActivity extends Activity {
     public static final String EXTRA_PAGE = "morphe_page";
 
     private static final String TITLE = "Prathxm Patches";
-    private static final int TEXT = 0xFFFFFFFF;
-    private static final int TEXT_SECONDARY = 0xFFB4B2B0;
+    static final int TEXT = 0xFFFFFFFF;
+    static final int TEXT_SECONDARY = 0xFFB4B2B0;
     /** Features that take effect when the app starts. */
     private static final List<String> NEED_RESTART = Arrays.asList(
         Features.AMOLED, Features.ACCENT, Features.NO_ADS, Features.CUSTOM_TABS);
@@ -76,18 +76,18 @@ public final class MorpheSettingsActivity extends Activity {
     /** A change waits for the app to restart; kept across these screens until it does. */
     private static boolean restartPending;
 
-    private int backgroundColor, cardColor, lineColor, accent;
+    int backgroundColor, cardColor, lineColor, accent;
     private String page;
-    private LinearLayout root, bar, list;
+    LinearLayout root, bar, list;
     private View restartBar;
     private TextView restartButton;
     private ValueAnimator glow;
     /** The welcome screens: which one is showing, and the button that goes on. */
-    private int welcomeStep;
+    int welcomeStep;
     private LinearLayout welcomeBar;
-    private TextView welcomeButton;
-    private static final String WELCOME_THANKS = "thanks", WELCOME_REVIEWS = "reviews", WELCOME_PUZZLES = "puzzles";
-    private static final String PAGE_ABOUT = "about";
+    TextView welcomeButton;
+    static final String WELCOME_THANKS = "thanks", WELCOME_REVIEWS = "reviews", WELCOME_PUZZLES = "puzzles";
+    static final String PAGE_ABOUT = "about";
     private String selectedSection = "All";
     private String searchQuery = "";
     private boolean searchVisible = false;
@@ -210,7 +210,7 @@ public final class MorpheSettingsActivity extends Activity {
         return TITLE;
     }
 
-    private void render() {
+    void render() {
         if (list == null) return;
         boolean amoled = Amoled.enabled();
         backgroundColor = amoled ? 0xFF000000 : 0xFF262421;
@@ -237,24 +237,24 @@ public final class MorpheSettingsActivity extends Activity {
         getWindow().setNavigationBarColor(restartPending ? cardColor : backgroundColor);
 
         list.removeAllViews();
-        if (Features.PAGE_HOME.equals(page)) renderHome();
-        else if (Features.PAGE_TABS.equals(page)) renderTabs();
-        else if (Features.PAGE_BOARD_COLORS.equals(page)) renderBoardColors();
-        else if (Features.PAGE_ARCADE.equals(page)) renderArcade();
-        else if (Features.PAGE_ACCENT.equals(page)) renderAccent();
-        else if (Features.PAGE_STOCKFISH.equals(page)) renderStockfish();
-        else if (Features.PAGE_PUZZLES.equals(page)) renderPuzzles();
-        else if (Features.PAGE_GAME_REVIEW.equals(page)) renderGameReview();
-        else if (Features.PAGE_WELCOME.equals(page)) renderWelcome();
-        else if (PAGE_ABOUT.equals(page)) renderAbout();
+        if (Features.PAGE_HOME.equals(page)) SettingsPages.renderHome(this);
+        else if (Features.PAGE_TABS.equals(page)) SettingsPages.renderTabs(this);
+        else if (Features.PAGE_BOARD_COLORS.equals(page)) SettingsPages.renderBoardColors(this);
+        else if (Features.PAGE_ARCADE.equals(page)) SettingsPages.renderArcade(this);
+        else if (Features.PAGE_ACCENT.equals(page)) SettingsPages.renderAccent(this);
+        else if (Features.PAGE_STOCKFISH.equals(page)) SettingsPages.renderStockfish(this);
+        else if (Features.PAGE_PUZZLES.equals(page)) SettingsPages.renderPuzzles(this);
+        else if (Features.PAGE_GAME_REVIEW.equals(page)) SettingsPages.renderGameReview(this);
+        else if (Features.PAGE_WELCOME.equals(page)) SettingsPages.renderWelcome(this);
+        else if (PAGE_ABOUT.equals(page)) SettingsPages.renderAbout(this);
         else renderMain();
     }
 
-    private void open(String target) {
+    void open(String target) {
         startActivity(new Intent(this, MorpheSettingsActivity.class).putExtra(EXTRA_PAGE, target));
     }
 
-    private void restartNeeded() {
+    void restartNeeded() {
         restartPending = true;
         render();
     }
@@ -336,98 +336,6 @@ public final class MorpheSettingsActivity extends Activity {
         row.setOnClickListener(v -> open(PAGE_ABOUT));
         card.addView(row);
         return card;
-    }
-
-    private void renderAbout() {
-        String patchVersion = "";
-        try {
-            Class<?> bc = Class.forName("app.prathxm.chess.extension.BuildConfig");
-            patchVersion = "v" + bc.getField("PATCH_VERSION").get(null);
-        } catch (Throwable ignored) {
-        }
-
-        LinearLayout brand = card();
-        brand.setPadding(dp(20), dp(20), dp(20), dp(20));
-        brand.setGravity(Gravity.CENTER_HORIZONTAL);
-
-        TextView name = text("Prathxm Patches", 22, TEXT);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setGravity(Gravity.CENTER);
-        brand.addView(name);
-
-        if (!patchVersion.isEmpty()) {
-            TextView ver = text(patchVersion + " · Chess.com 4.10.29", 12, contrast(accent));
-            ver.setTypeface(Typeface.DEFAULT_BOLD);
-            ver.setPadding(dp(12), dp(4), dp(12), dp(4));
-            GradientDrawable pillBg = new GradientDrawable();
-            pillBg.setColor(accent | 0xFF000000);
-            pillBg.setCornerRadius(dp(12));
-            ver.setBackground(pillBg);
-            LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            vp.topMargin = dp(8);
-            brand.addView(ver, vp);
-        }
-
-        TextView desc = text("Custom Morphe patches for Chess.com — ad-free experience, offline Stockfish 19 analysis, Lichess Puzzles, and UI customization.", 13, TEXT_SECONDARY);
-        desc.setGravity(Gravity.CENTER);
-        desc.setPadding(0, dp(12), 0, 0);
-        brand.addView(desc);
-        list.addView(brand, cardParams(8));
-
-        list.addView(header("Gestures & Shortcuts"));
-        LinearLayout gestures = card();
-        gestures.addView(infoRow("Long-press top bar", "Opens the floating Quick Menu dialog on any screen"));
-        gestures.addView(divider(16));
-        gestures.addView(infoRow("Double-tap top bar", "Quickly hides or shows Stockfish arrows and eval bar"));
-        list.addView(gestures, cardParams());
-
-        list.addView(header("Links"));
-        LinearLayout links = card();
-        links.addView(urlRow("GitHub Repository", "github.com/PrathxmOp/Prathxm-Patches", "https://github.com/PrathxmOp/Prathxm-Patches"));
-        links.addView(divider(16));
-        links.addView(urlRow("Report an Issue", "Submit bugs or feature requests on GitHub", "https://github.com/PrathxmOp/Prathxm-Patches/issues/new"));
-        links.addView(divider(16));
-        links.addView(urlRow("Morphe", "morphe.software", "https://morphe.software"));
-        list.addView(links, cardParams());
-
-        list.addView(header("Credits"));
-        LinearLayout credits = card();
-        credits.addView(infoRow("PrathxmOp", "Original creator & maintainer (Base repo, Stockfish 19 NNUE, Crash Handler & Quick Menu)"));
-        credits.addView(divider(16));
-        credits.addView(infoRow("ImNoammm", "Additional Chess.com patches & 4.10.29 updates (Board Colors, AMOLED, Accent, Arcade, Arrows & Custom Home) — GPL-3.0"));
-        credits.addView(divider(16));
-        credits.addView(infoRow("MorpheApp", "Morphe Patcher & extension framework"));
-        credits.addView(divider(16));
-        credits.addView(infoRow("Stockfish & Lichess", "Stockfish 19 NNUE engine & Lichess puzzle/review APIs"));
-        list.addView(credits, cardParams());
-    }
-
-    private View infoRow(String title, String subtitle) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(dp(16), dp(12), dp(16), dp(12));
-        row.addView(texts(title, subtitle));
-        return row;
-    }
-
-    private View urlRow(String title, String subtitle, String url) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(16), dp(12), dp(16), dp(12));
-        row.setBackground(ripple());
-        row.addView(texts(title, subtitle), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        View chevron = icon("glyph_arrow_chevron_right", TEXT_SECONDARY);
-        if (chevron == null) chevron = text("›", 22, TEXT_SECONDARY);
-        row.addView(chevron, new LinearLayout.LayoutParams(dp(20), dp(20)));
-        row.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-            } catch (Throwable ignored) {
-            }
-        });
-        return row;
     }
 
     private View iconBadge(String iconName, int tint) {
@@ -660,483 +568,7 @@ public final class MorpheSettingsActivity extends Activity {
         return bar;
     }
 
-    private void renderHome() {
-        list.addView(header("Tiles"));
-        LinearLayout tiles = card();
-        list.addView(tiles, cardParams());
-        List<String> order = HomeLayout.tileOrder();
-        Set<String> hidden = HomeLayout.hiddenTiles();
-        for (int i = 0; i < order.size(); i++) {
-            String id = order.get(i);
-            int index = i;
-            if (i > 0) tiles.addView(divider(16));
-            tiles.addView(reorderRow(HomeLayout.tileTitle(id), !hidden.contains(id),
-                checked -> HomeLayout.setTileHidden(id, !checked),
-                index > 0 ? () -> moveTile(order, index, -1) : null,
-                index < order.size() - 1 ? () -> moveTile(order, index, 1) : null));
-        }
-        list.addView(header("Sections"));
-        LinearLayout sections = card();
-        list.addView(sections, cardParams());
-        Set<String> hiddenSections = HomeLayout.hiddenSections();
-        for (int i = 0; i < HomeLayout.SECTIONS.length; i++) {
-            String id = HomeLayout.SECTIONS[i];
-            if (i > 0) sections.addView(divider(16));
-            sections.addView(switchRow(HomeLayout.SECTION_TITLES[i], null, !hiddenSections.contains(id),
-                checked -> HomeLayout.setSectionHidden(id, !checked)));
-        }
-        list.addView(caption("Changes show when you go back to the Home screen. chess.com's own "
-            + "Home settings (streak, Chess TV, recommendations) stay in its Settings."));
-    }
-
-    private void moveTile(List<String> order, int index, int delta) {
-        List<String> moved = new ArrayList<>(order);
-        String id = moved.remove(index);
-        moved.add(index + delta, id);
-        HomeLayout.setTileOrder(moved);
-        render();
-    }
-
-    private void renderTabs() {
-        list.addView(header("Between Home and More"));
-        LinearLayout tabs = card();
-        list.addView(tabs, cardParams());
-        List<String> order = HomeTabs.order();
-        List<String> shown = HomeTabs.shownTabs();
-        for (int i = 0; i < order.size(); i++) {
-            String name = order.get(i);
-            int index = i;
-            if (i > 0) tabs.addView(divider(16));
-            tabs.addView(reorderRow(tabTitle(name), shown.contains(name),
-                checked -> toggleTab(name, checked),
-                index > 0 ? () -> moveTab(order, index, -1) : null,
-                index < order.size() - 1 ? () -> moveTab(order, index, 1) : null));
-        }
-        list.addView(caption("Up to " + HomeTabs.MAX_MIDDLE_TABS + " tabs. Bots and Train are tabs "
-            + "chess.com shows only in some experiments, and Openings appears only if chess.com offers it "
-            + "to your account. The new bar shows after a restart."));
-    }
-
-    private String tabTitle(String name) {
-        int index = Arrays.asList(HomeTabs.TABS).indexOf(name);
-        return index < 0 ? name : HomeTabs.TAB_TITLES[index];
-    }
-
-    private void toggleTab(String name, boolean checked) {
-        List<String> order = HomeTabs.order();
-        List<String> shown = new ArrayList<>(HomeTabs.shownTabs());
-        if (checked && !shown.contains(name)) {
-            if (shown.size() >= HomeTabs.MAX_MIDDLE_TABS) {
-                Toast.makeText(this, "Up to " + HomeTabs.MAX_MIDDLE_TABS + " tabs", Toast.LENGTH_SHORT).show();
-                render();
-                return;
-            }
-            shown.add(name);
-        } else if (!checked) {
-            shown.remove(name);
-        }
-        saveTabs(order, shown);
-        restartNeeded();
-    }
-
-    private void moveTab(List<String> order, int index, int delta) {
-        List<String> moved = new ArrayList<>(order);
-        String name = moved.remove(index);
-        moved.add(index + delta, name);
-        saveTabs(moved, HomeTabs.shownTabs());
-        restartNeeded();
-    }
-
-    /** Shown tabs follow the order of the full list. */
-    private void saveTabs(List<String> order, List<String> shown) {
-        List<String> ordered = new ArrayList<>();
-        for (String name : order) if (shown.contains(name)) ordered.add(name);
-        HomeTabs.save(order, ordered);
-    }
-
-    private void renderBoardColors() {
-        int dark = BoardColors.dark(), light = BoardColors.light();
-        LinearLayout preview = card();
-        preview.setPadding(dp(12), dp(12), dp(12), dp(12));
-        preview.addView(boardPreview(dark, light), new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(84)));
-        list.addView(preview, cardParams(16));
-
-        list.addView(header("chess.com colors"));
-        List<View> presets = new ArrayList<>();
-        for (String[] preset : BoardColors.PRESETS) {
-            int presetDark = Color.parseColor(preset[1]), presetLight = Color.parseColor(preset[2]);
-            boolean selected = presetDark == dark && presetLight == light;
-            presets.add(choice(miniBoard(presetDark, presetLight, selected), 56, preset[0], selected, () -> {
-                BoardColors.set(presetDark, presetLight);
-                render();
-            }));
-        }
-        list.addView(grid(4, presets), cardParams());
-
-        list.addView(header("Your own"));
-        LinearLayout custom = card();
-        list.addView(custom, cardParams());
-        custom.addView(colorRow("Light squares", light, color -> BoardColors.set(BoardColors.dark(), color)));
-        custom.addView(divider(56));
-        custom.addView(colorRow("Dark squares", dark, color -> BoardColors.set(color, BoardColors.light())));
-        list.addView(caption("Every board uses these colors while Board colors is on. Boards already "
-            + "open change when they next redraw."));
-    }
-
-    private void renderArcade() {
-        LinearLayout preview = card();
-        preview.setPadding(dp(12), dp(12), dp(12), dp(12));
-        preview.addView(new ArcadePreview(this), new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(156)));
-        list.addView(preview, cardParams(16));
-        list.addView(caption("A light trail follows each move, the square lights up where the piece "
-            + "lands and captures burst. In games, pieces also flash as you pick them up and drop "
-            + "them, a king in check flashes and move hints are animated."));
-        list.addView(caption("The effects are chess.com's own Arcade images from its website, "
-            + "downloaded once and kept in the app."));
-    }
-
-    private void renderAccent() {
-        int chosen = Accent.color();
-        LinearLayout preview = card();
-        preview.setPadding(dp(16), dp(16), dp(16), dp(16));
-        preview.addView(accentPreview(chosen));
-        list.addView(preview, cardParams(16));
-
-        list.addView(header("Colors"));
-        List<View> presets = new ArrayList<>();
-        for (String[] preset : Accent.PRESETS) {
-            int color = Color.parseColor(preset[1]);
-            boolean selected = (color | 0xFF000000) == (chosen | 0xFF000000);
-            presets.add(choice(dot(color, selected), 44, preset[0], selected, () -> setAccent(color)));
-        }
-        list.addView(grid(5, presets), cardParams());
-
-        list.addView(header("Your own"));
-        LinearLayout custom = card();
-        list.addView(custom, cardParams());
-        custom.addView(colorRow("Accent color", chosen, this::setAccent));
-
-        String note = "chess.com's green becomes this color, with its lighter and darker shades: "
-            + "buttons, highlights, icons and text. It shows everywhere after a restart.";
-        if (!Features.isEnabled(Features.ACCENT)) note = "Accent color is switched off on the main page. " + note;
-        list.addView(caption(note));
-    }
-
-    private void setAccent(int color) {
-        Accent.setColor(color);
-        restartNeeded();
-    }
-
-    private void renderStockfish() {
-        list.addView(header("Show"));
-        LinearLayout show = card();
-        list.addView(show, cardParams());
-        show.addView(switchRow("Best-move arrows", "Blue arrows for Stockfish's best lines.", Analysis.arrows(),
-            Analysis::setArrows));
-        show.addView(divider(16));
-        show.addView(switchRow("Eval bar", "Who's better, and by how much, on the board's left edge.", Analysis.bar(),
-            Analysis::setBar));
-        show.addView(divider(16));
-        show.addView(switchRow("Hide opponent arrows", "Hide Stockfish arrows on the opponent's turn.",
-            Analysis.hideOpponentArrows(), Analysis::setHideOpponentArrows));
-        show.addView(divider(16));
-        show.addView(switchRow("Opponent threat arrow", "Show the opponent's top threat in red when opponent arrows are hidden.",
-            Analysis.threatArrow(), Analysis::setThreatArrow));
-        show.addView(divider(16));
-        show.addView(switchRow("Mate announcement", "Show a banner when a forced checkmate is found.",
-            Analysis.mateAnnouncement(), Analysis::setMateAnnouncement));
-
-        list.addView(header("Lines"));
-        list.addView(segments(new String[]{"1", "2", "3"}, Analysis.lines() - 1, index -> Analysis.setLines(index + 1)),
-            cardParams());
-
-        list.addView(header("Depth"));
-        String[] depths = new String[Analysis.DEPTHS.length];
-        for (int i = 0; i < depths.length; i++) depths[i] = Analysis.DEPTH_NAMES[i] + " (" + Analysis.DEPTHS[i] + ")";
-        list.addView(segments(depths, Analysis.depthIndex(), Analysis::setDepthIndex), cardParams());
-
-        list.addView(caption("Stockfish draws its arrows on finished games, the analysis boards, the game "
-            + "explorer and Game Review; in a review by Lichess, on the moves Lichess didn't mark. Its eval "
-            + "bar only shows where chess.com has none, so Game Review and the analysis board keep chess.com's "
-            + "own. It never shows while a game is being played or in puzzles. Deeper searches take longer and "
-            + "use more battery."));
-    }
-
-    private void renderGameReview() {
-        lichessMethodChoice();
-        // Local Stockfish needs the engine, which comes with the Stockfish analysis patch.
-        boolean stockfish = Features.stockfishPatched();
-        if (stockfish) {
-            reviewDepthChoice();
-            list.addView(header("Local Stockfish engines"));
-            list.addView(segments(new String[]{"Auto", "1", "2", "3", "4"}, GameReview.reviewEnginesSetting(),
-                GameReview::setReviewEngines), cardParams());
-            list.addView(caption("Stockfish 19 engines working on a review at once. More finish sooner but use "
-                + "more memory and battery; Auto runs " + GameReview.reviewEngines(this) + " on this phone. "
-                + "chess.com's own Game Review settings (Chess Engine, Analysis Depth) only change Review on "
-                + "chess.com; its Torch Human engine only runs on chess.com's servers."));
-        }
-
-        list.addView(header("Saved reviews"));
-        int saved = GameReview.savedReviews();
-        if (saved > 0) {
-            LinearLayout reviews = card();
-            list.addView(reviews, cardParams());
-            reviews.addView(actionRow("Delete saved reviews", saved == 1 ? "1 game" : saved + " games", () -> {
-                GameReview.deleteSavedReviews();
-                render();
-            }));
-        }
-        list.addView(caption(stockfish
-            ? "A game you review with Local Stockfish or Lichess's servers is saved on this phone and opens "
-                + "straight away the next time. Choosing a deeper depth than it was saved with analyzes it again."
-            : "A game you review with Lichess's servers is saved on this phone and opens straight away the next time."));
-    }
-
-    private void lichessMethodChoice() {
-        list.addView(header("Analyze with Lichess"));
-        boolean board = GameReview.LICHESS_BOARD.equals(GameReview.lichessMethod());
-        list.addView(segments(new String[]{"Lichess's servers", "Analysis board"}, board ? 1 : 0,
-            index -> GameReview.setLichessMethod(index == 1 ? GameReview.LICHESS_BOARD : GameReview.LICHESS_SERVERS)),
-            cardParams());
-        list.addView(caption(board
-            ? "Your game is imported to Lichess (no account needed) and opens on Lichess's own analysis "
-                + "board inside the app, where Lichess's engine looks at it in your phone's browser."
-            : "Lichess's servers analyze your game for your Lichess account and the review shows in "
-                + "chess.com's own screen, with Lichess's marks. You log in to Lichess once. Lichess "
-                + "allows 40 analyses a day."));
-    }
-
-    /** How hard Local Stockfish looks: each depth is a budget Lichess's own servers use. */
-    private void reviewDepthChoice() {
-        list.addView(header("Local Stockfish depth"));
-        int depth = GameReview.reviewDepthIndex();
-        list.addView(segments(GameReview.REVIEW_DEPTH_NAMES, depth, GameReview::setReviewDepthIndex), cardParams());
-        String[] meaning = {
-            "The quickest: 100,000 positions a move.",
-            "300,000 positions a move, as Lichess's own automatic analysis.",
-            "1,000,000 positions a move, what Lichess spends when you ask it to analyze, so the numbers "
-                + "match Analyze with Lichess. About three times as long as Standard.",
-            "5,000,000 positions a move, the most. About five times as long as Deep.",
-        };
-        list.addView(caption(meaning[depth] + " Local Stockfish works offline on this phone. It judges moves "
-            + "the Lichess way and marks the rest Best, Excellent or Good, as chess.com does."));
-    }
-
-    private void renderPuzzles() {
-        list.addView(header("Your rating"));
-        LinearLayout rating = card();
-        list.addView(rating, cardParams());
-        TextView value = text(LichessPuzzles.ratingText(), 34, TEXT);
-        value.setTypeface(Typeface.DEFAULT_BOLD);
-        value.setPadding(dp(16), dp(14), dp(16), 0);
-        rating.addView(value);
-        TextView record = text(LichessPuzzles.solvedCount() + " solved, " + LichessPuzzles.failedCount() + " failed",
-            13, TEXT_SECONDARY);
-        record.setPadding(dp(16), dp(2), dp(16), dp(12));
-        rating.addView(record);
-        rating.addView(divider(16));
-        rating.addView(actionRow("Reset rating", "Start over from 1500 and let it settle again, as on a new Lichess account.",
-            () -> {
-                LichessPuzzles.resetRating();
-                render();
-            }));
-
-        list.addView(header("Puzzles"));
-        int target = LichessPuzzles.targetRating();
-        list.addView(segments(new String[]{"Match my rating", "Choose a rating"}, target > 0 ? 1 : 0,
-            index -> LichessPuzzles.setTargetRating(index == 1 ? Math.max(target, LichessPuzzles.rating()) : 0)),
-            cardParams());
-        if (target > 0) list.addView(ratingSlider(target), cardParams(8));
-
-        list.addView(header("Offline puzzles"));
-        list.addView(offlinePuzzles(), cardParams());
-        list.addView(caption("Puzzles come from Lichess's open puzzle database and are solved offline in "
-            + "chess.com's own puzzle screen. Your rating is worked out on this phone the way Lichess "
-            + "rates puzzles (Glicko-2); a ? means it is still settling. Nothing is sent to chess.com."));
-    }
-
-    /** What is on the phone, a download's progress, or the packs to download. */
-    private LinearLayout offlinePuzzles() {
-        LinearLayout offline = card();
-        Integer progress = LichessPuzzles.downloadProgress();
-        boolean deleting = LichessPuzzles.deleting();
-        if (deleting) progress = -1;
-        // Counted in the background: the page shows again once they are.
-        int[] counts = progress == null ? LichessPuzzles.counts(this::render) : null;
-        String status = deleting ? "Deleting…"
-            : progress != null ? "Downloading…" + (progress >= 0 ? " " + progress + "%" : "")
-            : counts == null ? "Counting the puzzles on this phone…"
-            : counts[0] == 0 ? "None on this phone yet"
-            : String.format(Locale.ROOT, "%,d puzzles on this phone, %,d solved", counts[0], counts[1]);
-        TextView statusText = text(status, 15, TEXT);
-        statusText.setPadding(dp(16), dp(14), dp(16), dp(14));
-        offline.addView(statusText);
-        if (progress != null) {
-            ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-            bar.setIndeterminate(progress < 0);
-            bar.setMax(100);
-            bar.setProgress(Math.max(0, progress));
-            bar.setProgressTintList(ColorStateList.valueOf(accent | 0xFF000000));
-            bar.setIndeterminateTintList(ColorStateList.valueOf(accent | 0xFF000000));
-            LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            barParams.setMargins(dp(16), 0, dp(16), dp(14));
-            offline.addView(bar, barParams);
-            list.postDelayed(this::render, 500);
-        } else {
-            String[] names = LichessPuzzles.packNames();
-            String[] sizes = LichessPuzzles.packSizes();
-            for (int i = 0; i < names.length; i++) {
-                int pack = i;
-                offline.addView(divider(16));
-                offline.addView(actionRow("Download " + names[i] + " puzzles", sizes[i], () -> {
-                    LichessPuzzles.download(pack);
-                    render();
-                }));
-            }
-            if (counts != null && counts[0] > 0) {
-                offline.addView(divider(16));
-                offline.addView(actionRow("Delete puzzles", "Frees the space; your rating stays.", () -> {
-                    LichessPuzzles.deletePuzzles(this::render);
-                    render();
-                }));
-            }
-        }
-        return offline;
-    }
-
-    /** The welcome screens' steps, for the features this app was patched with. */
-    private List<String> welcomeSteps() {
-        List<String> steps = new ArrayList<>();
-        steps.add(WELCOME_THANKS);
-        if (Features.gameReviewPatched()) steps.add(WELCOME_REVIEWS);
-        if (Features.lichessPuzzlesPatched()) steps.add(WELCOME_PUZZLES);
-        return steps;
-    }
-
-    private void renderWelcome() {
-        List<String> steps = welcomeSteps();
-        welcomeStep = Math.max(0, Math.min(welcomeStep, steps.size() - 1));
-        String step = steps.get(welcomeStep);
-        if (steps.size() > 1) list.addView(stepDots(steps.size(), welcomeStep));
-        if (WELCOME_THANKS.equals(step)) {
-            try {
-                ImageView appIcon = new ImageView(this);
-                appIcon.setImageDrawable(getPackageManager().getApplicationIcon(getApplicationInfo()));
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(72), dp(72));
-                params.setMargins(dp(28), dp(24), 0, 0);
-                list.addView(appIcon, params);
-            } catch (Throwable ignored) {
-                // No icon to show.
-            }
-            list.addView(headline("Thanks for patching!"));
-            list.addView(lead("Prathxm Patches is ready. Everything it adds is in More → Prathxm Patches, "
-                + "where each part can be turned on or off and set up."));
-            if (steps.size() > 1) list.addView(lead("First, a couple of quick choices."));
-        } else if (WELCOME_REVIEWS.equals(step)) {
-            // What these screens show is what is used, so the Lichess method is set from the start.
-            if (GameReview.lichessMethod() == null) GameReview.setLichessMethod(GameReview.LICHESS_SERVERS);
-            list.addView(headline("Game reviews"));
-            if (Features.stockfishPatched()) {
-                list.addView(lead("Game Review asks who reviews each game: chess.com, Local Stockfish on this "
-                    + "phone (offline) or Lichess (online). Local Stockfish and Lichess judge moves the Lichess way."));
-                reviewDepthChoice();
-            } else {
-                list.addView(lead("Game Review asks who reviews each game: chess.com or Lichess (online). Lichess's "
-                    + "reviews show in chess.com's own screen, with Lichess's marks."));
-            }
-            lichessMethodChoice();
-            list.addView(caption("You can change these any time in More → Prathxm Patches → Game Review."));
-        } else {
-            list.addView(headline("Lichess puzzles"));
-            list.addView(lead("Puzzles from Lichess are solved offline in chess.com's own puzzle screen, with "
-                + "a rating worked out on this phone. Download some now? You can also skip this."));
-            list.addView(header("Offline puzzles"));
-            list.addView(offlinePuzzles(), cardParams());
-            list.addView(caption("You can download more or delete them any time in More → Prathxm "
-                + "Patches → Lichess Puzzles."));
-        }
-        boolean last = welcomeStep == steps.size() - 1;
-        welcomeButton.setText(last ? "Done" : "Next");
-        welcomeButton.setOnClickListener(view -> {
-            if (last) {
-                finish();
-            } else {
-                welcomeStep++;
-                render();
-            }
-        });
-    }
-
-    /** Where the welcome screens are: a dot for each, the current one in the accent colour. */
-    private View stepDots(int count, int current) {
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER);
-        row.setPadding(0, dp(8), 0, 0);
-        for (int i = 0; i < count; i++) {
-            View dot = new View(this);
-            GradientDrawable shape = new GradientDrawable();
-            shape.setShape(GradientDrawable.OVAL);
-            shape.setColor(i == current ? accent | 0xFF000000 : lineColor);
-            dot.setBackground(shape);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(8), dp(8));
-            params.setMargins(dp(4), 0, dp(4), 0);
-            row.addView(dot, params);
-        }
-        return row;
-    }
-
-    private TextView headline(String value) {
-        TextView headline = text(value, 28, TEXT);
-        headline.setTypeface(Typeface.DEFAULT_BOLD);
-        headline.setPadding(dp(28), dp(20), dp(28), dp(6));
-        return headline;
-    }
-
-    private TextView lead(String value) {
-        TextView lead = text(value, 16, TEXT_SECONDARY);
-        lead.setPadding(dp(28), dp(8), dp(28), dp(4));
-        lead.setLineSpacing(dp(2), 1f);
-        return lead;
-    }
-
-    /** A rating picker for the puzzles, 400 to 3000 in steps of 25. */
-    private View ratingSlider(int rating) {
-        LinearLayout row = card();
-        row.setPadding(dp(16), dp(12), dp(16), dp(12));
-        TextView label = text("Puzzles near " + rating, 15, TEXT);
-        row.addView(label);
-        SeekBar slider = new SeekBar(this);
-        slider.setMax((3000 - 400) / 25);
-        slider.setProgress((Math.max(400, Math.min(3000, rating)) - 400) / 25);
-        slider.setProgressTintList(ColorStateList.valueOf(accent | 0xFF000000));
-        slider.setThumbTintList(ColorStateList.valueOf(accent | 0xFF000000));
-        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
-                label.setText("Puzzles near " + (400 + value * 25));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar bar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar bar) {
-                LichessPuzzles.setTargetRating(400 + bar.getProgress() * 25);
-            }
-        });
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(8);
-        row.addView(slider, params);
-        return row;
-    }
-
-    private View actionRow(String title, String summary, Runnable action) {
+    View actionRow(String title, String summary, Runnable action) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(16), dp(12), dp(16), dp(12));
@@ -1157,7 +589,7 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** Two ranks of a board in the given colours. */
-    private View boardPreview(int dark, int light) {
+    View boardPreview(int dark, int light) {
         return new View(this) {
             private final Paint paint = new Paint();
             private final Path clip = new Path();
@@ -1185,7 +617,7 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** A 3×3 corner of a board, ringed in the accent colour when chosen. */
-    private View miniBoard(int dark, int light, boolean selected) {
+    View miniBoard(int dark, int light, boolean selected) {
         return new View(this) {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             private final Path clip = new Path();
@@ -1223,7 +655,7 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** A round swatch, with a ring and a check when chosen. */
-    private View dot(int color, boolean selected) {
+    View dot(int color, boolean selected) {
         return new View(this) {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             private final Path check = new Path();
@@ -1254,7 +686,7 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** What the accent looks like: a chess.com button, a switch, a link and the shades. */
-    private View accentPreview(int color) {
+    View accentPreview(int color) {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
 
@@ -1316,21 +748,21 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** Black or white, whichever reads better on the colour. */
-    private static int contrast(int color) {
+    static int contrast(int color) {
         double luminance = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255;
         return luminance > 0.62 ? 0xFF262421 : TEXT;
     }
 
-    private interface OnChecked {
+    interface OnChecked {
         void onChecked(boolean checked);
     }
 
-    private interface OnIndex {
+    interface OnIndex {
         void onIndex(int index);
     }
 
     /** One of a few choices, as a row of pills. */
-    private View segments(String[] names, int selected, OnIndex onIndex) {
+    View segments(String[] names, int selected, OnIndex onIndex) {
         LinearLayout row = card();
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(dp(6), dp(6), dp(6), dp(6));
@@ -1448,7 +880,7 @@ public final class MorpheSettingsActivity extends Activity {
         }
     }
 
-    private LinearLayout texts(String title, String summary) {
+    LinearLayout texts(String title, String summary) {
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.addView(text(title, 16, TEXT));
@@ -1460,7 +892,7 @@ public final class MorpheSettingsActivity extends Activity {
         return texts;
     }
 
-    private View switchRow(String title, String summary, boolean checked, OnChecked onChecked) {
+    View switchRow(String title, String summary, boolean checked, OnChecked onChecked) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -1478,7 +910,7 @@ public final class MorpheSettingsActivity extends Activity {
         return row;
     }
 
-    private View reorderRow(String title, boolean checked, OnChecked onChecked, Runnable up, Runnable down) {
+    View reorderRow(String title, boolean checked, OnChecked onChecked, Runnable up, Runnable down) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -1503,7 +935,7 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** A colour with its hex value; tapping it opens the colour picker. */
-    private View colorRow(String title, int color, ColorPicker.Listener onColor) {
+    View colorRow(String title, int color, ColorPicker.Listener onColor) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -1530,7 +962,7 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** A tappable swatch with its name below. */
-    private View choice(View swatch, int sizeDp, String name, boolean selected, Runnable onClick) {
+    View choice(View swatch, int sizeDp, String name, boolean selected, Runnable onClick) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1548,7 +980,7 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** Cells in rows of {@code columns}, on a card. */
-    private LinearLayout grid(int columns, List<View> cells) {
+    LinearLayout grid(int columns, List<View> cells) {
         LinearLayout grid = card();
         grid.setPadding(dp(4), dp(4), dp(4), dp(4));
         LinearLayout row = null;
@@ -1763,7 +1195,7 @@ public final class MorpheSettingsActivity extends Activity {
     }
 
     /** One of the app's own glyphs, tinted; null if the app doesn't have it. */
-    private ImageView icon(String name, int tint) {
+    ImageView icon(String name, int tint) {
         int id = Utils.resourceId(name, "drawable");
         if (id == 0) return null;
         try {
@@ -1780,7 +1212,7 @@ public final class MorpheSettingsActivity extends Activity {
         }
     }
 
-    private LinearLayout card() {
+    LinearLayout card() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable shape = new GradientDrawable();
@@ -1792,22 +1224,22 @@ public final class MorpheSettingsActivity extends Activity {
         return card;
     }
 
-    private LinearLayout.LayoutParams cardParams() {
+    LinearLayout.LayoutParams cardParams() {
         return cardParams(0);
     }
 
-    private LinearLayout.LayoutParams cardParams(int topDp) {
+    LinearLayout.LayoutParams cardParams(int topDp) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.setMargins(dp(12), dp(topDp), dp(12), 0);
         return params;
     }
 
-    private Drawable ripple() {
+    Drawable ripple() {
         return new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), null, new ColorDrawable(Color.WHITE));
     }
 
-    private TextView header(String value) {
+    TextView header(String value) {
         TextView header = text(value.toUpperCase(Locale.ROOT), 12, accent);
         header.setTypeface(Typeface.DEFAULT_BOLD);
         header.setLetterSpacing(0.06f);
@@ -1815,7 +1247,7 @@ public final class MorpheSettingsActivity extends Activity {
         return header;
     }
 
-    private View divider(int startDp) {
+    View divider(int startDp) {
         View divider = new View(this);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2));
@@ -1825,13 +1257,13 @@ public final class MorpheSettingsActivity extends Activity {
         return divider;
     }
 
-    private TextView caption(String value) {
+    TextView caption(String value) {
         TextView caption = text(value, 13, TEXT_SECONDARY);
         caption.setPadding(dp(28), dp(14), dp(28), dp(4));
         return caption;
     }
 
-    private TextView text(String value, int sp, int color) {
+    TextView text(String value, int sp, int color) {
         TextView text = new TextView(this);
         text.setText(value);
         text.setTextColor(color);
@@ -1839,7 +1271,7 @@ public final class MorpheSettingsActivity extends Activity {
         return text;
     }
 
-    private int dp(float value) {
+    int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }

@@ -28,7 +28,8 @@ public final class Features {
     public static final String GAME_REVIEW = "game_review";
     public static final String CUSTOM_TITLES = "custom_titles";
     public static final String BLINDFOLD = "blindfold";
-    public static final String ZEN_MODE = "zen_mode";
+    public static final String KEEP_SCREEN_ON = "keep_screen_on";
+    public static final String COORDINATES = "coordinates";
 
     public static final String PAGE_HOME = "home";
     public static final String PAGE_TABS = "tabs";
@@ -150,9 +151,12 @@ public final class Features {
         new Feature(BLINDFOLD, "Board", "glyph_board_simple_brush", "Blindfold mode",
             "Hides all pieces on the board while keeping squares, coordinates, highlights and moves active.",
             null, Features::blindfoldPatched),
-        new Feature(ZEN_MODE, "Games", "glyph_circle_fill_contrast", "Zen mode",
-            "Hides player and opponent ratings during live games to reduce rating anxiety.",
-            null, Features::zenModePatched),
+        new Feature(KEEP_SCREEN_ON, "Games", "glyph_board_simple_badge_clock", "Keep screen on",
+            "Keeps the screen awake whenever Chess.com is open.",
+            null, Features::keepScreenOnPatched),
+        new Feature(COORDINATES, "Board", "glyph_board_simple_brush", "All-square coordinates",
+            "Shows subtle a1–h8 notation on every square of the board.",
+            null, Features::coordinatesPatched),
     };
 
     private Features() {}
@@ -178,7 +182,8 @@ public final class Features {
     public static boolean gameReviewPatched() { return false; }
     public static boolean customTitlesPatched() { return false; }
     public static boolean blindfoldPatched() { return false; }
-    public static boolean zenModePatched() { return false; }
+    public static boolean keepScreenOnPatched() { return false; }
+    public static boolean coordinatesPatched() { return false; }
 
     public static List<Feature> patched() {
         List<Feature> list = new ArrayList<>();
@@ -187,7 +192,7 @@ public final class Features {
     }
 
     public static boolean isEnabled(String id) {
-        boolean defaultValue = !BLINDFOLD.equals(id) && !ZEN_MODE.equals(id);
+        boolean defaultValue = !BLINDFOLD.equals(id) && !COORDINATES.equals(id);
         SharedPreferences preferences = preferences();
         return preferences == null ? defaultValue : preferences.getBoolean(id, defaultValue);
     }

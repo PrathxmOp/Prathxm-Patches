@@ -21,7 +21,8 @@ import app.prathxm.chess.extension.BuildConfig;
 import app.prathxm.chess.extension.Features;
 import app.prathxm.chess.extension.arrows.Arrows;
 import app.prathxm.chess.extension.board.Blindfold;
-import app.prathxm.chess.extension.misc.ZenMode;
+import app.prathxm.chess.extension.board.Coordinates;
+import app.prathxm.chess.extension.misc.KeepScreenOn;
 import app.prathxm.chess.extension.stockfish.Analysis;
 import app.prathxm.chess.extension.theme.Accent;
 import app.prathxm.chess.extension.theme.Amoled;
@@ -206,9 +207,14 @@ public final class QuickMenuDialog {
                     Blindfold.enabled(), accent, d)
                     : null;
 
-            CheckBox zenCb = Features.zenModePatched()
-                    ? addStyledCheckbox(activity, advContainer, "Zen Mode (Hide Ratings)",
-                    ZenMode.enabled(), accent, d)
+            CheckBox keepAwakeCb = Features.keepScreenOnPatched()
+                    ? addStyledCheckbox(activity, advContainer, "Keep Screen On",
+                    KeepScreenOn.enabled(), accent, d)
+                    : null;
+
+            CheckBox coordsCb = Features.coordinatesPatched()
+                    ? addStyledCheckbox(activity, advContainer, "All-Square Coordinates",
+                    Coordinates.enabled(), accent, d)
                     : null;
 
             TextView allSettingsLink = new TextView(activity);
@@ -309,7 +315,8 @@ public final class QuickMenuDialog {
                 if (userArrowsCb != null) Features.setEnabled(Features.ARROWS, userArrowsCb.isChecked());
                 if (coachCb != null) Features.setEnabled(Features.UNLIMITED_COACH, coachCb.isChecked());
                 if (blindfoldCb != null) Blindfold.setEnabled(blindfoldCb.isChecked());
-                if (zenCb != null) ZenMode.setEnabled(zenCb.isChecked());
+                if (keepAwakeCb != null) KeepScreenOn.setEnabled(keepAwakeCb.isChecked());
+                if (coordsCb != null) Coordinates.setEnabled(coordsCb.isChecked());
                 dialog.dismiss();
             });
             btnRow.addView(saveBtn);

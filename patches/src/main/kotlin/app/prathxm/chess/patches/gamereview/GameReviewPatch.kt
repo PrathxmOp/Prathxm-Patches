@@ -7,12 +7,18 @@
 
 package app.prathxm.chess.patches.gamereview
 
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
+
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.prathxm.chess.patches.misc.settings.settingsPatch
@@ -46,7 +52,7 @@ private val LICHESS_SCREENS = listOf(
 )
 
 /** Lichess's move marks (?! ? ?? badges in its colors, and its words) and its pages. */
-private val lichessMarksResourcePatch = resourcePatch(
+private val lichessMarksResourcePatch = patch(
     description = "Adds Lichess's move badges, colors and words, and the Lichess login and analysis pages, for Lichess reviews.",
 ) {
     execute {
@@ -71,7 +77,7 @@ private val lichessMarksResourcePatch = resourcePatch(
         listOf("inaccuracy", "mistake", "blunder", "quiet").forEach { name ->
             val badge = object {}.javaClass.classLoader?.getResourceAsStream("$LICHESS_MARKS/morphe_lichess_$name.xml")
                 ?: throw PatchException("The $name badge is missing from the patches")
-            badge.use { input -> get("res/drawable/morphe_lichess_$name.xml").outputStream().use { input.copyTo(it) } }
+            badge.use { input -> resourceFile("res/drawable/morphe_lichess_$name.xml").outputStream().use { input.copyTo(it) } }
         }
         document("res/values/colors.xml").use { document ->
             mapOf("inaccuracy" to "#FF56B4E9", "mistake" to "#FFE69F00", "blunder" to "#FFDF5353").forEach { (name, color) ->
@@ -102,7 +108,7 @@ private val lichessMarksResourcePatch = resourcePatch(
 }
 
 @Suppress("unused")
-val gameReviewPatch = bytecodePatch(
+val gameReviewPatch = patch(
     name = "Unlimited Game Review",
     description = "Game Review asks who reviews the game: chess.com, Lichess's servers (online, with your " +
         "Lichess account) or, with the Stockfish analysis patch, Stockfish on your phone (offline, no daily " +

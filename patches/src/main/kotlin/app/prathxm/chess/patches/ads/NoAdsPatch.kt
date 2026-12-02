@@ -1,10 +1,12 @@
 package app.prathxm.chess.patches.ads
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
 import app.prathxm.chess.patches.shared.markFeaturePatched
@@ -15,7 +17,7 @@ private const val ADS = "${Constants.EXTENSION_PACKAGE}/ads/Ads;"
 private const val ADS_INITIALIZER = "Lcom/chess/internal/ads/AditudeAdsInitializer;"
 
 @Suppress("unused")
-val noAdsPatch = bytecodePatch(
+val noAdsPatch = patch(
     name = "No ads",
     description = "Banner, full-screen and game-over ads are not loaded or shown, and neither are " +
         "their Remove Ads links: the app's own \"ads enabled\" state and the account's show-ads " +

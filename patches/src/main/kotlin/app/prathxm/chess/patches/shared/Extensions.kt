@@ -1,7 +1,8 @@
 package app.prathxm.chess.patches.shared
 
-import app.morphe.patcher.patch.BytecodePatchContext
+
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
@@ -79,7 +80,6 @@ private fun Instruction.appends() = methodReference?.let {
  * field. Many data classes have no getters left (R8 inlines them), so hooks go where the field is
  * stored.
  */
-context(context: BytecodePatchContext)
 internal fun ClassDef.fieldForLabel(label: String, fieldType: String): FieldReference {
     val code = methods.single { it.name == "toString" }.instructionList()
     val constant = code.indexOfFirst { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == label }
@@ -90,7 +90,7 @@ internal fun ClassDef.fieldForLabel(label: String, fieldType: String): FieldRefe
     // A helper's parameters sit at the top of its frame, in the order of the call's arguments.
     fun helper(call: Int): Pair<Int, List<Instruction>> {
         val reference = code[call].methodReference ?: throw PatchException("$type passes $label to ${code[call].opcode}")
-        val method = context.classDefBy(reference.definingClass).methods.single {
+        val method = classDefBy(reference.definingClass).methods.single {
             it.name == reference.name && it.parameterTypes == reference.parameterTypes && it.returnType == reference.returnType
         }
         return method.implementation!!.registerCount - code[call].arguments().size to method.instructionList()
@@ -168,7 +168,6 @@ internal fun MutableClass.filterStores(field: FieldReference, hook: String) {
  * A data class's getter for the [fieldType] field its toString() prints after [label] (", mode="
  * and the like), so obfuscated getter names need not be known; for classes R8 left their getters.
  */
-context(context: BytecodePatchContext)
 internal fun MutableClass.getterForLabel(label: String, fieldType: String): MutableMethod {
     val field = fieldForLabel(label, fieldType)
     return methods.firstOrNull { method ->

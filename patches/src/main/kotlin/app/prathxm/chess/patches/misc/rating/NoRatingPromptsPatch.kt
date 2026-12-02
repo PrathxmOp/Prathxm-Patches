@@ -1,9 +1,11 @@
 package app.prathxm.chess.patches.misc.rating
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
@@ -16,7 +18,7 @@ private const val RATING_PROMPTS = "${Constants.EXTENSION_PACKAGE}/misc/RatingPr
 private const val RATE_MANAGER = "Lcom/chess/ratedialog/PleaseRateManager;"
 
 @Suppress("unused")
-val noRatingPromptsPatch = bytecodePatch(
+val noRatingPromptsPatch = patch(
     name = "No rating prompts",
     description = "The app doesn't ask you to rate it on Google Play. Switch it in Prathxm Patches.",
 ) {

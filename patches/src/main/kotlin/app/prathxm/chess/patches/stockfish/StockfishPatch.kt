@@ -1,9 +1,13 @@
 package app.prathxm.chess.patches.stockfish
 
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
+
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.patcher.patch.resourcePatch
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
 import app.prathxm.chess.patches.shared.markFeaturePatched
@@ -39,7 +43,7 @@ private const val STOCKFISH_ARCHIVE_SHA256 = "ebb24051aa4a222b4daaf049b882ecf116
 private const val STOCKFISH_MEMBER = "stockfish/stockfish-android-arm64-universal"
 private const val STOCKFISH_SHA256 = "ffd8fc2004d3d19f9fdab95d84c92709aea92e8d3af405eda0b281b23cf1daf8"
 
-private val stockfishResourcePatch = resourcePatch(
+private val stockfishResourcePatch = patch(
     description = "Adds the official Stockfish 19 to the app's native libraries, downloaded (80 MB) from " +
         "Stockfish's GitHub while patching.",
 ) {
@@ -48,7 +52,7 @@ private val stockfishResourcePatch = resourcePatch(
         val engine = File(System.getProperty("java.io.tmpdir"), "morphe-stockfish-19-${STOCKFISH_SHA256.take(16)}")
         if (!engine.isFile || sha256(engine) != STOCKFISH_SHA256) download(engine)
         // Android extracts native libraries into the one folder an app may run programs from.
-        val target = get("lib/arm64-v8a/libstockfish.so")
+        val target = resourceFile("lib/arm64-v8a/libstockfish.so")
         target.parentFile.mkdirs()
         engine.copyTo(target, overwrite = true)
     }
@@ -488,7 +492,7 @@ private class Tar(private val input: InputStream) {
 }
 
 @Suppress("unused")
-val stockfishPatch = bytecodePatch(
+val stockfishPatch = patch(
     name = "Stockfish analysis",
     description = "Stockfish 19 NNUE offline (arm64): 3-color MultiPV best-move arrows and eval bar on " +
         "analysis boards, bot games, archived games, game explorer, and Game Review. Includes Hide " +

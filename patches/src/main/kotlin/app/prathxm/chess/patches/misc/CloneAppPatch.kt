@@ -5,12 +5,15 @@
 
 package app.prathxm.chess.patches.misc
 
-import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.patch.document
+import app.morphe.patcher.patch.packageMetadata
+import app.morphe.patcher.patch.patch
+
 import app.morphe.patcher.patch.stringOption
 import org.w3c.dom.Element
 import app.prathxm.chess.patches.shared.Constants.COMPATIBILITY_CHESS
 
-val cloneAppPatch = resourcePatch(
+val cloneAppPatch = patch(
     name = "Clone Chess.com",
     description = "Changes the package name to com.chess.prathxm, allowing the patched app to be installed side-by-side with the original Chess.com app.",
     default = false

@@ -5,10 +5,12 @@
 
 package app.prathxm.chess.patches.misc
 
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
+
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.misc.extension.extensionHookPatch
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
@@ -96,7 +98,7 @@ private object AppUserProfileHeaderToStringFingerprint : Fingerprint(
 )
 
 @Suppress("unused")
-val customTitlesPatch = bytecodePatch(
+val customTitlesPatch = patch(
     name = "Custom titles",
     description = "Applies custom chess titles (GM, IM, BM, etc.) and verified status from the remote " +
         "database. DM PrathxmOp to request yours.",

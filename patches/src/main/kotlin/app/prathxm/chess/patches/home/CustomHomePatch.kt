@@ -1,9 +1,11 @@
 package app.prathxm.chess.patches.home
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
 import app.prathxm.chess.patches.misc.settings.settingsPatch
 import app.prathxm.chess.patches.shared.Constants
 import app.prathxm.chess.patches.shared.markFeaturePatched
@@ -29,7 +31,7 @@ private val SECTIONS = listOf(
 private const val ACTIVITIES = "Lcom/chess/home/play/RecommendedActivitiesSection;"
 
 @Suppress("unused")
-val customHomePatch = bytecodePatch(
+val customHomePatch = patch(
     name = "Customize Home screen",
     description = "Choose which tiles and sections the Home screen shows, and the order of the tiles.",
 ) {
@@ -71,9 +73,8 @@ val customHomePatch = bytecodePatch(
  * The name a class's toString() prints ("StatsSection(stats="), or null. R8 may load the labels in
  * any order, so it is the one constant that starts with a capital and opens a parenthesis.
  */
-context(context: app.morphe.patcher.patch.BytecodePatchContext)
 private fun printedName(type: String): String? =
-    context.classDefByOrNull { it.type == type }?.methods?.firstOrNull { it.name == "toString" }
+    classDefByOrNull { it.type == type }?.methods?.firstOrNull { it.name == "toString" }
         ?.implementation?.instructions?.mapNotNull { instruction ->
             if (instruction.opcode != Opcode.CONST_STRING) return@mapNotNull null
             ((instruction as ReferenceInstruction).reference as StringReference).string
