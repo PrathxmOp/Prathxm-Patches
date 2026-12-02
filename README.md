@@ -47,9 +47,9 @@ Control analysis quickly from anywhere inside Chess.com:
 ## 🩹 Patches
 
 <!-- PATCHES_START -->
-> **[v1.19.1](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.19.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;22 patches total
+> **[v1.20.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.20.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;24 patches total
 <details>
-<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;22 patches</summary>
+<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;24 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -63,6 +63,7 @@ Control analysis quickly from anywhere inside Chess.com:
 | [Accent color](#accent-color) | Your own color in place of chess.com's green, chosen in Prathxm Patches → Accent color: buttons, highlights, icons and text of the app. |  |
 | [Arcade animations](#arcade-animations) | Adds the chess.com website's Arcade piece animations to every board: light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. Switch it in Prathxm Patches. |  |
 | [Arrows in games](#arrows-in-games) | Adds Arrows and Clear buttons to the game bars (live, daily, archived, pass and play, bots, coach). While Arrows is on, dragging on the board draws an arrow and tapping marks a square, as on the website, and pieces don't move. |  |
+| [Blindfold mode](#blindfold-mode) | Adds a Blindfold mode toggle in Prathxm Patches and the Quick Menu that hides all pieces on the board while keeping squares, coordinates and moves active. |  |
 | [Board colors](#board-colors) | Choose the board's square colors: your own, or one of chess.com's color themes, on every board of the app. In Prathxm Patches → Board colors. |  |
 | [Clone Chess.com](#clone-chess-com) | Changes the package name to com.chess.prathxm, allowing the patched app to be installed side-by-side with the original Chess.com app. |  |
 | [Custom titles](#custom-titles) | Applies custom chess titles (GM, IM, BM, etc.) and verified status from the remote database. DM PrathxmOp to request yours. |  |
@@ -81,6 +82,7 @@ Control analysis quickly from anywhere inside Chess.com:
 | [Unlimited Play Coach](#unlimited-play-coach) | Removes the one-free-game-per-day limit on Play Coach, a bot-only practice mode. |  |
 | [Unlock Premium content](#unlock-premium-content) | The app's own premium-tier check always answers with the top tier, so content gated on it (lessons, drills, insights, themes, puzzle-rush extras and anything else that reads the account's tier) treats the account as a member. The server still decides what you may actually play online. |  |
 | [Unlock all bots](#unlock-all-bots) | Every bot in Versus Bots can be played, including ones only Premium members may play. |  |
+| [Zen mode](#zen-mode) | Adds a Zen mode toggle in Prathxm Patches and the Quick Menu that hides player and opponent ratings during live games. |  |
 
 </details>
 

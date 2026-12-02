@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.19.1",
+  "version": "1.20.0-dev.1",
   "patches": [
     {
       "name": "AMOLED black",
@@ -99,6 +99,36 @@
       "dependencies": [
         "BytecodePatch",
         "ResourcePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "targets": [
+            {
+              "version": "4.10.29-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Blindfold mode",
+      "description": "Adds a Blindfold mode toggle in Prathxm Patches and the Quick Menu that hides all pieces on the board while keeping squares, coordinates and moves active.",
+      "default": true,
+      "dependencies": [
+        "BytecodePatch"
       ],
       "compatiblePackages": [
         {
@@ -639,6 +669,36 @@
     {
       "name": "Unlock all bots",
       "description": "Every bot in Versus Bots can be played, including ones only Premium members may play.",
+      "default": true,
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "targets": [
+            {
+              "version": "4.10.29-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Zen mode",
+      "description": "Adds a Zen mode toggle in Prathxm Patches and the Quick Menu that hides player and opponent ratings during live games.",
       "default": true,
       "dependencies": [
         "BytecodePatch"

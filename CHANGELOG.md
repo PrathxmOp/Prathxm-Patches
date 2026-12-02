@@ -1,3 +1,9 @@
+## [1.20.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.19.1...v1.20.0-dev.1) (2026-12-02)
+
+### ✨ New Features
+
+* **Chess.com:** add Blindfold mode, Zen mode, Threat arrow, and Quick Menu actions ([cb199d2](https://github.com/PrathxmOp/Prathxm-Patches/commit/cb199d2858924192b798d815da9ae3e43629d257))
+
 ## [1.19.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.19.0...v1.19.1) (2026-12-02)
 
 ### 🐛 Bug Fixes
