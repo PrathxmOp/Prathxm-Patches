@@ -1,3 +1,9 @@
+## [1.19.1-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.19.1-dev.1...v1.19.1-dev.2) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** remove Stockfish double-tap toggle toasts ([be794b5](https://github.com/PrathxmOp/Prathxm-Patches/commit/be794b52325f7bd6068ba24417d542351600b1a1))
+
 ## [1.19.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.19.0...v1.19.1-dev.1) (2026-12-02)
 
 ### 🐛 Bug Fixes
