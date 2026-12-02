@@ -100,9 +100,7 @@ public final class Analysis {
             if (activity != null && activity.getWindow() != null) {
                 Arrows.clearEngine(activity.getWindow().getDecorView());
             }
-            Utils.toast("Stockfish hidden");
         } else {
-            Utils.toast("Stockfish enabled");
             Object pos = lastPosition;
             if (pos != null) onPosition(pos);
         }
