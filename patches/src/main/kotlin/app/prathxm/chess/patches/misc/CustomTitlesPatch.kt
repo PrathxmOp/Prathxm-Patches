@@ -147,7 +147,8 @@ val customTitlesPatch = bytecodePatch(
             AppUserProfileHeaderToStringFingerprint,
         )
         for (fp in uiStateToStrings) {
-            val cls = mutableClassDefBy(fp.classDef.type)
+            val classDef = fp.classDefOrNull ?: continue
+            val cls = mutableClassDefBy(classDef.type)
             for (ctor in cls.methods) {
                 if (ctor.name != "<init>" || ctor.implementation == null) continue
                 val retIdx = ctor.implementation!!.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
