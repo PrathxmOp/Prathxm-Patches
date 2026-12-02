@@ -1,7 +1,7 @@
 [versions]
-morphe-patcher = "1.14.1"
+morphe-patcher = "2.7.0"
 #noinspection GradleDependency
-smali = "d92701d947"
+smali = "aee934e659"
 gson = "2.14.0"
 kotlin-stdlib = "2.1.0"
 annotation = "1.9.1"
