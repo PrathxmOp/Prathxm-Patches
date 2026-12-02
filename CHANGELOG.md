@@ -1,3 +1,9 @@
+## [1.20.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.20.0-dev.1...v1.20.0-dev.2) (2026-12-02)
+
+### ✨ New Features
+
+* **Chess.com:** add All-square coordinates, Keep screen on, and Morphe 2.7.0 cleanup ([eebf60e](https://github.com/PrathxmOp/Prathxm-Patches/commit/eebf60e1b2a2bd408d913566c2c8340d49fad693))
+
 ## [1.20.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.19.1...v1.20.0-dev.1) (2026-12-02)
 
 ### ✨ New Features

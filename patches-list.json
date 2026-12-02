@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.14.0",
+  "version": "1.20.0-dev.2",
   "patches": [
     {
       "name": "AMOLED black",
@@ -63,6 +63,37 @@
       "options": []
     },
     {
+      "name": "All-square coordinates",
+      "description": "Adds an All-square coordinates toggle in Prathxm Patches and the Quick Menu that shows subtle a1–h8 notation on every square of the board.",
+      "default": true,
+      "dependencies": [
+        "Patch",
+        "Patch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "targets": [
+            {
+              "version": "4.10.29-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Arcade animations",
       "description": "Adds the chess.com website's Arcade piece animations to every board: light trails, bursts when a piece is picked up, dropped or captured, a flash on check, outlined last-move squares and animated move hints. Switch it in Prathxm Patches.",
       "default": true,
@@ -98,6 +129,36 @@
       "default": true,
       "dependencies": [
         "Patch",
+        "Patch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "targets": [
+            {
+              "version": "4.10.29-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Blindfold mode",
+      "description": "Adds a Blindfold mode toggle in Prathxm Patches and the Quick Menu that hides all pieces on the board while keeping squares, coordinates and moves active.",
+      "default": true,
+      "dependencies": [
         "Patch"
       ],
       "compatiblePackages": [
@@ -305,6 +366,36 @@
     {
       "name": "Hide Premium-only content",
       "description": "Free accounts no longer see what only Premium members can use: Premium-only bots are not listed, and the Home diamond and sale banner, the More banner and Membership row and the Settings Upgrade row are gone. Nothing is unlocked.",
+      "default": true,
+      "dependencies": [
+        "Patch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.chess",
+          "name": "Chess.com",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#81B64C",
+          "signatures": [
+            "aa8c9ff93efbdc4226a113e49fc9645b2c02092a314305da2d76be6cdf8abfc3"
+          ],
+          "targets": [
+            {
+              "version": "4.10.29-googleplay",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Keep screen on",
+      "description": "Keeps the screen awake whenever Chess.com is open. Switch it in Prathxm Patches.",
       "default": true,
       "dependencies": [
         "Patch"
