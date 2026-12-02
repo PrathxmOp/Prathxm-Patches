@@ -47,7 +47,7 @@ Control analysis quickly from anywhere inside Chess.com:
 ## 🩹 Patches
 
 <!-- PATCHES_START -->
-> **[v1.19.1-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.19.1-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;22 patches total
+> **[v1.19.1](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.19.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;22 patches total
 <details>
 <summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;22 patches</summary>
 <br>
