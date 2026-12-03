@@ -1,3 +1,9 @@
+## [1.21.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.20.1...v1.21.0) (2026-12-03)
+
+### ✨ New Features
+
+* **Chess.com:** show gestures and shortcuts on welcome screen ([1a883ae](https://github.com/PrathxmOp/Prathxm-Patches/commit/1a883ae9de9ca7842107f0584be59108f95d1760))
+
 ## [1.21.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.20.1...v1.21.0-dev.1) (2026-12-03)
 
 ### ✨ New Features
