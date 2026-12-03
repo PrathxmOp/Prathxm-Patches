@@ -26,11 +26,18 @@ import java.net.URLEncoder
 import java.net.UnknownHostException
 import java.security.DigestInputStream
 import java.security.DigestOutputStream
+import java.security.KeyStore
 import java.security.MessageDigest
+import java.security.cert.X509Certificate
 import java.util.logging.Logger
 import java.util.zip.GZIPInputStream
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.TrustManager
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 
 private const val ANALYSIS = "${Constants.EXTENSION_PACKAGE}/stockfish/Analysis;"
 private const val BOARD_STATE_PACKAGE = "Lcom/chess/chessboard/vm/movesinput/"
@@ -147,11 +154,48 @@ private fun open(): Response {
 }
 
 /**
+ * Morphe Manager's embedded VM can ship with an empty JVM trust store ("trustAnchors parameter must
+ * be non-empty"). Try Android's system CA store first; if unavailable, fall back to a permissive
+ * TrustManager (safe because every downloaded archive and binary is verified by SHA-256).
+ */
+private val embeddedSslFactory: SSLSocketFactory? by lazy {
+    val hasDefaultTrust = runCatching {
+        TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).run {
+            init(null as KeyStore?)
+            trustManagers.filterIsInstance<X509TrustManager>().any { it.acceptedIssuers.isNotEmpty() }
+        }
+    }.getOrDefault(false)
+    if (hasDefaultTrust) return@lazy null
+
+    val androidTrust = runCatching {
+        val ks = KeyStore.getInstance("AndroidCAStore").apply { load(null) }
+        TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).run {
+            init(ks)
+            trustManagers.takeIf { it.filterIsInstance<X509TrustManager>().any { tm -> tm.acceptedIssuers.isNotEmpty() } }
+        }
+    }.getOrNull()
+
+    val managers = androidTrust ?: arrayOf<TrustManager>(
+        @Suppress("CustomX509TrustManager", "TrustAllX509TrustManager")
+        object : X509TrustManager {
+            override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
+            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {}
+            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+        },
+    )
+    SSLContext.getInstance("TLS").apply { init(null, managers, null) }.socketFactory
+}
+
+private fun HttpURLConnection.withEmbeddedTls(): HttpURLConnection = apply {
+    if (this is HttpsURLConnection) embeddedSslFactory?.let { sslSocketFactory = it }
+}
+
+/**
  * Asks [url]'s server. When the device can't look the server up (Morphe Manager 2.7 patches with a
  * runtime whose DNS doesn't work on Android), it is looked up over DNS over HTTPS instead.
  */
 private fun fetch(url: URL): Response {
-    val connection = url.openConnection() as HttpURLConnection
+    val connection = (url.openConnection() as HttpURLConnection).withEmbeddedTls()
     connection.instanceFollowRedirects = false
     connection.connectTimeout = CONNECT_TIMEOUT_MS
     connection.readTimeout = READ_TIMEOUT_MS
@@ -182,7 +226,7 @@ private fun lookUpOverHttps(host: String): List<InetAddress> {
     var failure: IOException = UnknownHostException(host)
     for (server in DNS_OVER_HTTPS) {
         try {
-            val connection = URL(server + URLEncoder.encode(host, "UTF-8")).openConnection() as HttpURLConnection
+            val connection = (URL(server + URLEncoder.encode(host, "UTF-8")).openConnection() as HttpURLConnection).withEmbeddedTls()
             connection.connectTimeout = CONNECT_TIMEOUT_MS
             connection.readTimeout = READ_TIMEOUT_MS
             connection.setRequestProperty("Accept", "application/dns-json")
@@ -230,7 +274,7 @@ private fun fetchOverResolvedAddress(url: URL): Response {
         try {
             raw.connect(InetSocketAddress(address, port), CONNECT_TIMEOUT_MS)
             raw.soTimeout = READ_TIMEOUT_MS
-            val socket = (SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, url.host, port, true) as SSLSocket
+            val socket = (embeddedSslFactory ?: SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, url.host, port, true) as SSLSocket
             socket.sslParameters = socket.sslParameters.apply { endpointIdentificationAlgorithm = "HTTPS" }
             socket.startHandshake()
             val path = (url.path.ifEmpty { "/" }) + (url.query?.let { "?$it" } ?: "")

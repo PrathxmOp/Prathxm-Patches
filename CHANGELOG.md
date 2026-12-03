@@ -1,3 +1,15 @@
+## [1.20.1-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.20.1-dev.1...v1.20.1-dev.2) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** handle empty trustAnchors in Morphe Manager embedded VM ([a89a0a3](https://github.com/PrathxmOp/Prathxm-Patches/commit/a89a0a318b65aa518d8dde9bb3709fc2aaef7a63))
+
+## [1.20.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.20.0...v1.20.1-dev.1) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** show full patch descriptions in Prathxm Patches settings ([25744cb](https://github.com/PrathxmOp/Prathxm-Patches/commit/25744cbb057b20aa7f66cfa46cfd70a7f947e153))
+
 ## [1.20.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.19.1...v1.20.0) (2026-12-02)
 
 ### ✨ New Features
