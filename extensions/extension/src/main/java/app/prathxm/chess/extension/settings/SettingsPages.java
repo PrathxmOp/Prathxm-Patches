@@ -73,12 +73,7 @@ final class SettingsPages {
         brand.addView(desc);
         a.list.addView(brand, a.cardParams(8));
 
-        a.list.addView(a.header("Gestures & Shortcuts"));
-        LinearLayout gestures = a.card();
-        gestures.addView(infoRow(a, "Long-press top bar", "Opens the floating Quick Menu dialog on any screen"));
-        gestures.addView(a.divider(16));
-        gestures.addView(infoRow(a, "Double-tap top bar", "Quickly hides or shows Stockfish arrows and eval bar"));
-        a.list.addView(gestures, a.cardParams());
+        addGesturesSection(a);
 
         a.list.addView(a.header("Links"));
         LinearLayout links = a.card();
@@ -99,6 +94,18 @@ final class SettingsPages {
         credits.addView(a.divider(16));
         credits.addView(infoRow(a, "Stockfish & Lichess", "Stockfish 19 NNUE engine & Lichess puzzle/review APIs"));
         a.list.addView(credits, a.cardParams());
+    }
+
+    /** Adds the top-bar gestures & shortcuts card to the current settings/welcome page. */
+    private static void addGesturesSection(MorpheSettingsActivity a) {
+        a.list.addView(a.header("Gestures & Shortcuts"));
+        LinearLayout gestures = a.card();
+        gestures.addView(infoRow(a, "Long-press top bar", "Opens the floating Quick Menu dialog on any screen"));
+        if (Features.stockfishPatched()) {
+            gestures.addView(a.divider(16));
+            gestures.addView(infoRow(a, "Double-tap top bar", "Quickly hides or shows Stockfish arrows and eval bar"));
+        }
+        a.list.addView(gestures, a.cardParams());
     }
 
     static View infoRow(MorpheSettingsActivity a, String title, String subtitle) {
@@ -505,6 +512,7 @@ final class SettingsPages {
             a.list.addView(lead(a, "Prathxm Patches is ready. Everything it adds is in More → Prathxm Patches, "
                 + "where each part can be turned on or off and set up."));
             if (steps.size() > 1) a.list.addView(lead(a, "First, a couple of quick choices."));
+            addGesturesSection(a);
         } else if (MorpheSettingsActivity.WELCOME_REVIEWS.equals(step)) {
             // What these screens show is what is used, so the Lichess method is set from the start.
             if (GameReview.lichessMethod() == null) GameReview.setLichessMethod(GameReview.LICHESS_SERVERS);
