@@ -1,3 +1,9 @@
+## [1.22.0-dev.4](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0-dev.3...v1.22.0-dev.4) (2026-12-05)
+
+### ✨ New Features
+
+* **Chess.com:** add Speak Coordinates and Speak Notation TTS options ([3cb4803](https://github.com/PrathxmOp/Prathxm-Patches/commit/3cb48031a2a93bbf02911784cce6c5bb4be21d59))
+
 ## [1.22.0-dev.3](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0-dev.2...v1.22.0-dev.3) (2026-12-05)
 
 ### ✨ New Features
