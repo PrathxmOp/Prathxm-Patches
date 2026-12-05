@@ -1,3 +1,39 @@
+## [1.22.0-dev.4](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0-dev.3...v1.22.0-dev.4) (2026-12-05)
+
+### ✨ New Features
+
+* **Chess.com:** add Speak Coordinates and Speak Notation TTS options ([3cb4803](https://github.com/PrathxmOp/Prathxm-Patches/commit/3cb48031a2a93bbf02911784cce6c5bb4be21d59))
+
+## [1.22.0-dev.3](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0-dev.2...v1.22.0-dev.3) (2026-12-05)
+
+### ✨ New Features
+
+* **Chess.com:** add Stockfish Elo slider and UCI_Elo strength limit ([df3fc9e](https://github.com/PrathxmOp/Prathxm-Patches/commit/df3fc9e8360cb04ef0b3b737ae99c942054710cc))
+
+## [1.22.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0-dev.1...v1.22.0-dev.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** use SeekBar sliders for Stockfish depth and lines in QuickMenuDialog ([696ab4a](https://github.com/PrathxmOp/Prathxm-Patches/commit/696ab4a96bbe89114f8df9e6760fcbbd15090117))
+
+## [1.22.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.1-dev.2...v1.22.0-dev.1) (2026-12-05)
+
+### ✨ New Features
+
+* **Chess.com:** redesign QuickMenuDialog with tabbed layout and pill selectors ([ddbaf45](https://github.com/PrathxmOp/Prathxm-Patches/commit/ddbaf453de0f26bf61cb3f7c6155fe56ce02448a))
+
+## [1.21.1-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.1-dev.1...v1.21.1-dev.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** fall back to DoH IPv4 on Stockfish download timeouts ([78fd0de](https://github.com/PrathxmOp/Prathxm-Patches/commit/78fd0de0124747601870a8e67336521f9269b4c2))
+
+## [1.21.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.0...v1.21.1-dev.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** force android:extractNativeLibs="true" for sidecar binaries ([14b713d](https://github.com/PrathxmOp/Prathxm-Patches/commit/14b713d5f70aeb9f6d7e9804b009d624558f94be))
+
 ## [1.21.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.20.1...v1.21.0) (2026-12-03)
 
 ### ✨ New Features

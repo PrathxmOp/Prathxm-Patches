@@ -23,6 +23,7 @@ import java.util.concurrent.Executors;
 import app.prathxm.chess.extension.Features;
 import app.prathxm.chess.extension.Utils;
 import app.prathxm.chess.extension.arrows.Arrows;
+import app.prathxm.chess.extension.board.Speech;
 import app.prathxm.chess.extension.gamereview.GameReview;
 
 /**
@@ -56,6 +57,9 @@ public final class Analysis {
     public static final int[] DEPTHS = {14, 18, 22};
     public static final String[] DEPTH_NAMES = {"Quick", "Normal", "Deep"};
     private static final String DEPTH = "stockfish_depth";
+    private static final String SF_ELO = "stockfish_elo";
+    public static final int SF_ELO_MAX = 3200;
+    public static final int[] SF_ELO_PRESETS = {1400, 1800, 2200, 2600, SF_ELO_MAX};
     private static final String LINES = "stockfish_lines";
     private static final String ARROWS = "stockfish_arrows";
     private static final String HIDE_OPPONENT_ARROWS = "stockfish_hide_opponent_arrows";
@@ -115,6 +119,10 @@ public final class Analysis {
     public static void onPosition(Object position) {
         if (position == null) return;
         lastPosition = position;
+        if (Speech.speakNotation() || Speech.speakCoordinates()) {
+            String spokenFen = fen(position);
+            if (spokenFen != null) Speech.onFen(spokenFen);
+        }
         if (!enabled()) return;
         // The first position is set while the screen is still being created.
         Activity activity = Utils.topActivity();
@@ -160,6 +168,8 @@ public final class Analysis {
         searching = true;
         Engine.Result result;
         try {
+            int sfElo = stockfishElo();
+            ENGINE.setStrength(sfElo < SF_ELO_MAX, sfElo);
             result = ENGINE.analyse(fen, depth(), lines(), partial -> publish(fen, partial, screen, withBar));
         } finally {
             searching = false;
@@ -234,6 +244,17 @@ public final class Analysis {
     public static void setDepthIndex(int index) {
         SharedPreferences preferences = Features.preferences();
         if (preferences != null) preferences.edit().putInt(DEPTH, index).apply();
+        wanted = null;
+    }
+
+    public static int stockfishElo() {
+        SharedPreferences preferences = Features.preferences();
+        return preferences == null ? SF_ELO_MAX : preferences.getInt(SF_ELO, SF_ELO_MAX);
+    }
+
+    public static void setStockfishElo(int elo) {
+        SharedPreferences preferences = Features.preferences();
+        if (preferences != null) preferences.edit().putInt(SF_ELO, elo).apply();
         wanted = null;
     }
 
