@@ -37,6 +37,9 @@ internal val settingsResourcePatch = patch(
             val application = document.getElementsByTagName("application").item(0) as? Element
                 ?: throw PatchException("The manifest has no application element")
 
+            // CeeSidecarProcess (libcee_driver.so) and Stockfish (libstockfish.so) exec binaries from nativeLibraryDir.
+            application.setAttributeNS(ANDROID_NAMESPACE, "android:extractNativeLibs", "true")
+
             application.appendChild(
                 document.createElement("activity").apply {
                     setAttributeNS(ANDROID_NAMESPACE, "android:name", Constants.SETTINGS_ACTIVITY)
