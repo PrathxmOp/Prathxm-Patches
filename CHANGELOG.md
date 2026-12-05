@@ -1,3 +1,9 @@
+## [1.22.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0-dev.1...v1.22.0-dev.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** use SeekBar sliders for Stockfish depth and lines in QuickMenuDialog ([696ab4a](https://github.com/PrathxmOp/Prathxm-Patches/commit/696ab4a96bbe89114f8df9e6760fcbbd15090117))
+
 ## [1.22.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.1-dev.2...v1.22.0-dev.1) (2026-12-05)
 
 ### ✨ New Features
