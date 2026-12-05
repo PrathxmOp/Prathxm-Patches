@@ -1,3 +1,9 @@
+## [1.21.1-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.1-dev.1...v1.21.1-dev.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** fall back to DoH IPv4 on Stockfish download timeouts ([78fd0de](https://github.com/PrathxmOp/Prathxm-Patches/commit/78fd0de0124747601870a8e67336521f9269b4c2))
+
 ## [1.21.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.0...v1.21.1-dev.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
