@@ -159,6 +159,19 @@ public final class QuickMenuDialog {
                 @Override public void onStartTrackingTouch(SeekBar seekBar) {}
                 @Override public void onStopTrackingTouch(SeekBar seekBar) {}
             });
+
+            final int[] selectedSfElo = { Math.max(1300, Math.min(3200, (Analysis.stockfishElo() / 100) * 100)) };
+            TextView sfEloLabel = addSmallLabel(activity, strengthCard, sfEloText(selectedSfElo[0]), d);
+            SeekBar sfEloSeek = addStyledSeekBar(activity, strengthCard, 19, (selectedSfElo[0] - 1300) / 100, accent, d);
+            sfEloSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    selectedSfElo[0] = 1300 + progress * 100;
+                    sfEloLabel.setText(sfEloText(selectedSfElo[0]));
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
             enginePage.addView(strengthCard);
             pagesWrap.addView(enginePage);
 
@@ -268,6 +281,7 @@ public final class QuickMenuDialog {
                 Analysis.setBar(evalBarCb.isChecked());
                 Arrows.invalidateAll();
                 Analysis.setDepthIndex(selectedDepthIdx[0]);
+                Analysis.setStockfishElo(selectedSfElo[0]);
                 Analysis.setLines(selectedLines[0]);
                 if (userArrowsCb != null) Features.setEnabled(Features.ARROWS, userArrowsCb.isChecked());
                 if (coachCb != null) Features.setEnabled(Features.UNLIMITED_COACH, coachCb.isChecked());
@@ -331,6 +345,10 @@ public final class QuickMenuDialog {
         tv.setPadding(0, 0, 0, Math.round(6 * d));
         card.addView(tv);
         return card;
+    }
+
+    private static String sfEloText(int elo) {
+        return elo >= Analysis.SF_ELO_MAX ? "Stockfish Elo: Max (Full)" : "Stockfish Elo: " + elo;
     }
 
     private static String depthText(int idx) {

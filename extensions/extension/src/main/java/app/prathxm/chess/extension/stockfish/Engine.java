@@ -80,6 +80,8 @@ public final class Engine {
     private BufferedReader stdout;
     private volatile boolean ready;
     private int multiPv = -1;
+    private boolean limitStrength = false;
+    private int uciElo = -1;
     /** Threads, and hash in MB; 0 sizes them for the phone. */
     private final int threads, hash;
 
@@ -106,6 +108,8 @@ public final class Engine {
             stdin = new PrintWriter(new OutputStreamWriter(process.getOutputStream()), true);
             stdout = new BufferedReader(new InputStreamReader(process.getInputStream()), 1 << 16);
             multiPv = -1;
+            limitStrength = false;
+            uciElo = -1;
             send("uci");
             if (!waitFor("uciok")) return failed();
             // Threads before Hash, as Stockfish asks. Half the cores by default, so the phone stays cool and smooth.
@@ -153,6 +157,20 @@ public final class Engine {
     /** Clears the transposition table between reviewed games. */
     public void newGame() {
         send("ucinewgame");
+    }
+
+    /** Configures UCI_LimitStrength and UCI_Elo on Stockfish when changed. */
+    public void setStrength(boolean limit, int elo) {
+        if (!ready()) return;
+        int clamped = Math.max(1320, Math.min(3190, elo));
+        if (limit != limitStrength) {
+            send("setoption name UCI_LimitStrength value " + limit);
+            limitStrength = limit;
+        }
+        if (limit && clamped != uciElo) {
+            send("setoption name UCI_Elo value " + clamped);
+            uciElo = clamped;
+        }
     }
 
     /** Searches to the depth and until the node budget is spent, each only when above 0. */

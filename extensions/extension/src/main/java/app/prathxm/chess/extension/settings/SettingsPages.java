@@ -333,6 +333,17 @@ final class SettingsPages {
         for (int i = 0; i < depths.length; i++) depths[i] = Analysis.DEPTH_NAMES[i] + " (" + Analysis.DEPTHS[i] + ")";
         a.list.addView(a.segments(depths, Analysis.depthIndex(), Analysis::setDepthIndex), a.cardParams());
 
+        a.list.addView(a.header("Stockfish Elo"));
+        String[] sfLabels = new String[Analysis.SF_ELO_PRESETS.length];
+        int sfIdx = Analysis.SF_ELO_PRESETS.length - 1;
+        for (int i = 0; i < Analysis.SF_ELO_PRESETS.length; i++) {
+            int v = Analysis.SF_ELO_PRESETS[i];
+            sfLabels[i] = v >= Analysis.SF_ELO_MAX ? "Max" : String.valueOf(v);
+            if (Math.abs(Analysis.stockfishElo() - v) <= 200) sfIdx = i;
+        }
+        a.list.addView(a.segments(sfLabels, sfIdx, idx -> Analysis.setStockfishElo(Analysis.SF_ELO_PRESETS[idx])),
+            a.cardParams());
+
         a.list.addView(a.caption("Stockfish draws its arrows on finished games, the analysis boards, the game "
             + "explorer and Game Review; in a review by Lichess, on the moves Lichess didn't mark. Its eval "
             + "bar only shows where chess.com has none, so Game Review and the analysis board keep chess.com's "
