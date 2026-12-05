@@ -1,3 +1,9 @@
+## [1.21.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.0...v1.21.1-dev.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** force android:extractNativeLibs="true" for sidecar binaries ([14b713d](https://github.com/PrathxmOp/Prathxm-Patches/commit/14b713d5f70aeb9f6d7e9804b009d624558f94be))
+
 ## [1.21.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.20.1...v1.21.0) (2026-12-03)
 
 ### ✨ New Features

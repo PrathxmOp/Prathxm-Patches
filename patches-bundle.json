@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-03T12:44:41",
-  "description": "## [1.21.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.20.1...v1.21.0) (2026-12-03)\n\n### ✨ New Features\n\n* **Chess.com:** show gestures and shortcuts on welcome screen ([1a883ae](https://github.com/PrathxmOp/Prathxm-Patches/commit/1a883ae9de9ca7842107f0584be59108f95d1760))",
-  "download_url": "https://github.com/PrathxmOp/Prathxm-Patches/releases/download/v1.21.0/patches-1.21.0.mpp",
+  "created_at": "2026-12-05T09:02:58",
+  "description": "## [1.21.1-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.0...v1.21.1-dev.1) (2026-12-05)\n\n### 🐛 Bug Fixes\n\n* **Chess.com:** force android:extractNativeLibs=\"true\" for sidecar binaries ([14b713d](https://github.com/PrathxmOp/Prathxm-Patches/commit/14b713d5f70aeb9f6d7e9804b009d624558f94be))",
+  "download_url": "https://github.com/PrathxmOp/Prathxm-Patches/releases/download/v1.21.1-dev.1/patches-1.21.1-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.21.0"
+  "version": "1.21.1-dev.1"
 }
