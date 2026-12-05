@@ -23,6 +23,7 @@ import java.util.concurrent.Executors;
 import app.prathxm.chess.extension.Features;
 import app.prathxm.chess.extension.Utils;
 import app.prathxm.chess.extension.arrows.Arrows;
+import app.prathxm.chess.extension.board.Speech;
 import app.prathxm.chess.extension.gamereview.GameReview;
 
 /**
@@ -118,6 +119,10 @@ public final class Analysis {
     public static void onPosition(Object position) {
         if (position == null) return;
         lastPosition = position;
+        if (Speech.speakNotation() || Speech.speakCoordinates()) {
+            String spokenFen = fen(position);
+            if (spokenFen != null) Speech.onFen(spokenFen);
+        }
         if (!enabled()) return;
         // The first position is set while the screen is still being created.
         Activity activity = Utils.topActivity();

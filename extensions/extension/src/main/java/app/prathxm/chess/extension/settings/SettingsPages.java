@@ -25,6 +25,7 @@ import java.util.Set;
 import app.prathxm.chess.extension.Features;
 import app.prathxm.chess.extension.arcade.ArcadePreview;
 import app.prathxm.chess.extension.board.BoardColors;
+import app.prathxm.chess.extension.board.Speech;
 import app.prathxm.chess.extension.gamereview.GameReview;
 import app.prathxm.chess.extension.home.HomeLayout;
 import app.prathxm.chess.extension.home.HomeTabs;
@@ -323,6 +324,12 @@ final class SettingsPages {
         show.addView(a.divider(16));
         show.addView(a.switchRow("Mate announcement", "Show a banner when a forced checkmate is found.",
             Analysis.mateAnnouncement(), Analysis::setMateAnnouncement));
+        show.addView(a.divider(16));
+        show.addView(a.switchRow("Speak coordinates", "Say the square name (e.g. e 4) whenever you tap a square.",
+            Speech.speakCoordinates(), Speech::setSpeakCoordinates));
+        show.addView(a.divider(16));
+        show.addView(a.switchRow("Speak notation", "Speak played moves aloud (e.g. Knight f 3) to build notation memory.",
+            Speech.speakNotation(), Speech::setSpeakNotation));
 
         a.list.addView(a.header("Lines"));
         a.list.addView(a.segments(new String[]{"1", "2", "3"}, Analysis.lines() - 1, index -> Analysis.setLines(index + 1)),

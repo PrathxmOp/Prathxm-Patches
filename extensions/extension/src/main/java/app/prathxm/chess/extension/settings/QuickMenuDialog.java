@@ -22,6 +22,7 @@ import app.prathxm.chess.extension.Features;
 import app.prathxm.chess.extension.arrows.Arrows;
 import app.prathxm.chess.extension.board.Blindfold;
 import app.prathxm.chess.extension.board.Coordinates;
+import app.prathxm.chess.extension.board.Speech;
 import app.prathxm.chess.extension.misc.KeepScreenOn;
 import app.prathxm.chess.extension.stockfish.Analysis;
 import app.prathxm.chess.extension.theme.Accent;
@@ -202,6 +203,10 @@ public final class QuickMenuDialog {
             CheckBox coordsCb = Features.coordinatesPatched()
                     ? addStyledCheckbox(activity, overlaysCard, "All-Square Coordinates",
                     Coordinates.enabled(), accent, d) : null;
+            CheckBox speakCoordsCb = addStyledCheckbox(activity, overlaysCard, "Speak Coordinates (On Tap)",
+                    Speech.speakCoordinates(), accent, d);
+            CheckBox speakNotationCb = addStyledCheckbox(activity, overlaysCard, "Speak Notation (On Move)",
+                    Speech.speakNotation(), accent, d);
             extrasPage.addView(overlaysCard);
 
             TextView allSettingsLink = createPillButton(activity, "Open All Patch Settings →", d, sectionBg, sectionStroke);
@@ -288,6 +293,8 @@ public final class QuickMenuDialog {
                 if (blindfoldCb != null) Blindfold.setEnabled(blindfoldCb.isChecked());
                 if (keepAwakeCb != null) KeepScreenOn.setEnabled(keepAwakeCb.isChecked());
                 if (coordsCb != null) Coordinates.setEnabled(coordsCb.isChecked());
+                Speech.setSpeakCoordinates(speakCoordsCb.isChecked());
+                Speech.setSpeakNotation(speakNotationCb.isChecked());
                 dialog.dismiss();
             });
             btnRow.addView(saveBtn, saveLp);

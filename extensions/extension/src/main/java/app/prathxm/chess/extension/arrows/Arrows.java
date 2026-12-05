@@ -19,6 +19,7 @@ import app.prathxm.chess.extension.Utils;
 import app.prathxm.chess.extension.board.Board;
 import app.prathxm.chess.extension.board.BoardViews;
 import app.prathxm.chess.extension.board.Coordinates;
+import app.prathxm.chess.extension.board.Speech;
 import app.prathxm.chess.extension.stockfish.Analysis;
 
 /**
@@ -125,6 +126,9 @@ public final class Arrows {
 
     /** ChessBoardView.onTouchEvent: true when the touch drew instead of reaching the board. */
     public static boolean onTouch(View board, MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && Speech.speakCoordinates()) {
+            Speech.speakSquare(squareAt(board, event.getX(), event.getY()));
+        }
         Marks marks = MARKS.get(board);
         if (marks == null || !marks.drawing) return false;
         int square = squareAt(board, event.getX(), event.getY());
