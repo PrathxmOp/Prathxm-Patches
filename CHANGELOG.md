@@ -1,3 +1,9 @@
+## [1.22.0-dev.3](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0-dev.2...v1.22.0-dev.3) (2026-12-05)
+
+### ✨ New Features
+
+* **Chess.com:** add Stockfish Elo slider and UCI_Elo strength limit ([df3fc9e](https://github.com/PrathxmOp/Prathxm-Patches/commit/df3fc9e8360cb04ef0b3b737ae99c942054710cc))
+
 ## [1.22.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0-dev.1...v1.22.0-dev.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
