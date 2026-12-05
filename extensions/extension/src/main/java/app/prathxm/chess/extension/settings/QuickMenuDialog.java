@@ -14,6 +14,7 @@ import android.view.Window;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import app.prathxm.chess.extension.BuildConfig;
@@ -133,18 +134,31 @@ public final class QuickMenuDialog {
             if (selectedDepthIdx[0] < 0 || selectedDepthIdx[0] >= Analysis.DEPTHS.length) {
                 selectedDepthIdx[0] = 2;
             }
-            addSmallLabel(activity, strengthCard, "Search Depth", d);
-            String[] depthLabels = new String[Analysis.DEPTHS.length];
-            for (int i = 0; i < Analysis.DEPTHS.length; i++) {
-                depthLabels[i] = Analysis.DEPTH_NAMES[i] + " (" + Analysis.DEPTHS[i] + ")";
-            }
-            addPillSelector(activity, strengthCard, depthLabels, selectedDepthIdx[0], accent, sectionBg, d,
-                    idx -> selectedDepthIdx[0] = idx);
+            TextView depthLabel = addSmallLabel(activity, strengthCard, depthText(selectedDepthIdx[0]), d);
+            SeekBar depthSeek = addStyledSeekBar(activity, strengthCard, Analysis.DEPTHS.length - 1,
+                    selectedDepthIdx[0], accent, d);
+            depthSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    selectedDepthIdx[0] = progress;
+                    depthLabel.setText(depthText(progress));
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
 
             final int[] selectedLines = { Math.max(1, Math.min(3, Analysis.lines())) };
-            addSmallLabel(activity, strengthCard, "Analysis Lines (MultiPV)", d);
-            addPillSelector(activity, strengthCard, new String[]{"1 Line", "2 Lines", "3 Lines"},
-                    selectedLines[0] - 1, accent, sectionBg, d, idx -> selectedLines[0] = idx + 1);
+            TextView linesLabel = addSmallLabel(activity, strengthCard, "Analysis Lines (MultiPV): " + selectedLines[0], d);
+            SeekBar linesSeek = addStyledSeekBar(activity, strengthCard, 2, selectedLines[0] - 1, accent, d);
+            linesSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    selectedLines[0] = progress + 1;
+                    linesLabel.setText("Analysis Lines (MultiPV): " + selectedLines[0]);
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
             enginePage.addView(strengthCard);
             pagesWrap.addView(enginePage);
 
@@ -287,10 +301,6 @@ public final class QuickMenuDialog {
         } catch (Throwable ignored) {}
     }
 
-    private interface IntConsumer {
-        void accept(int value);
-    }
-
     private static void selectTab(int active, TextView[] tabs, View[] pages, int accent, float d) {
         for (int i = 0; i < tabs.length; i++) {
             boolean on = (i == active);
@@ -323,44 +333,21 @@ public final class QuickMenuDialog {
         return card;
     }
 
-    private static void addPillSelector(Activity activity, LinearLayout parent, String[] labels,
-                                        int initialIdx, int accent, int containerBg, float d, IntConsumer onSelect) {
-        LinearLayout row = new LinearLayout(activity);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.bottomMargin = Math.round(6 * d);
-
-        final TextView[] pills = new TextView[labels.length];
-        for (int i = 0; i < labels.length; i++) {
-            final int idx = i;
-            TextView pill = new TextView(activity);
-            pill.setText(labels[i]);
-            pill.setTextSize(12f);
-            pill.setTypeface(Typeface.DEFAULT_BOLD);
-            pill.setGravity(Gravity.CENTER);
-            pill.setPadding(Math.round(4 * d), Math.round(7 * d), Math.round(4 * d), Math.round(7 * d));
-            pill.setOnClickListener(v -> {
-                stylePills(pills, idx, accent, containerBg, d);
-                onSelect.accept(idx);
-            });
-            pills[i] = pill;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i > 0) lp.setMarginStart(Math.round(5 * d));
-            row.addView(pill, lp);
-        }
-        stylePills(pills, initialIdx, accent, containerBg, d);
-        parent.addView(row, rowLp);
+    private static String depthText(int idx) {
+        if (idx < 0 || idx >= Analysis.DEPTHS.length) idx = 0;
+        return "Search Depth: " + Analysis.DEPTH_NAMES[idx] + " (Depth " + Analysis.DEPTHS[idx] + ")";
     }
 
-    private static void stylePills(TextView[] pills, int active, int accent, int containerBg, float d) {
-        int offBg = containerBg == 0xFF151515 ? 0xFF222222 : 0xFF383531;
-        for (int i = 0; i < pills.length; i++) {
-            boolean on = (i == active);
-            pills[i].setTextColor(on ? Color.WHITE : TEXT_SECONDARY);
-            pills[i].setBackground(roundRect(on ? accent : offBg, 8 * d, 0, 0));
-        }
+    private static SeekBar addStyledSeekBar(Activity activity, LinearLayout parent, int max,
+                                            int progress, int accent, float d) {
+        SeekBar seek = new SeekBar(activity);
+        seek.setMax(max);
+        seek.setProgress(progress);
+        seek.setProgressTintList(ColorStateList.valueOf(accent));
+        seek.setThumbTintList(ColorStateList.valueOf(accent));
+        seek.setPadding(Math.round(4 * d), Math.round(2 * d), Math.round(4 * d), Math.round(6 * d));
+        parent.addView(seek);
+        return seek;
     }
 
     private static GradientDrawable roundRect(int fill, float radiusPx, int strokeColor, int strokePx) {
