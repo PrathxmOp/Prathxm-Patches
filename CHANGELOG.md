@@ -1,3 +1,9 @@
+## [1.22.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.1-dev.2...v1.22.0-dev.1) (2026-12-05)
+
+### ✨ New Features
+
+* **Chess.com:** redesign QuickMenuDialog with tabbed layout and pill selectors ([ddbaf45](https://github.com/PrathxmOp/Prathxm-Patches/commit/ddbaf453de0f26bf61cb3f7c6155fe56ce02448a))
+
 ## [1.21.1-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.1-dev.1...v1.21.1-dev.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
