@@ -201,18 +201,16 @@ private fun fetch(url: URL): Response {
     connection.readTimeout = READ_TIMEOUT_MS
     val code = try {
         connection.responseCode
-    } catch (e: UnknownHostException) {
+    } catch (e: IOException) {
         connection.disconnect()
+        // Fall back to DoH IPv4 on DNS failures, broken IPv6 routes, or ISP-poisoned timeouts.
         return try {
             fetchOverResolvedAddress(url).also {
-                logger.info("${url.host} couldn't be looked up on this device, so it was looked up over DNS over HTTPS")
+                logger.info("${url.host} failed (${describe(e)}), retried over DNS over HTTPS")
             }
         } catch (fallback: IOException) {
             throw Unanswered(url.host, IOException("${describe(e)}, and DNS over HTTPS failed too (${describe(fallback)})", e))
         }
-    } catch (e: IOException) {
-        connection.disconnect()
-        throw Unanswered(url.host, e)
     }
     val body = if (code == HttpURLConnection.HTTP_OK) connection.inputStream else null
     return Response(code, connection.getHeaderField("Location"), body) { connection.disconnect() }
