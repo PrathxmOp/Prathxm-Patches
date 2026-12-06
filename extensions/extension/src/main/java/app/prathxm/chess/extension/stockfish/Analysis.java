@@ -158,6 +158,7 @@ public final class Analysis {
     /** The board's view state got a new position. */
     public static void onPosition(Object position) {
         if (position == null) return;
+        lastPosition = position;
         if (Speech.speakNotation() || Speech.speakCoordinates()) {
             String spokenFen = fen(position);
             if (spokenFen != null) Speech.onFen(spokenFen);
@@ -169,13 +170,11 @@ public final class Analysis {
         String name = activity.getClass().getName();
         boolean withBar = SCREENS.contains(name);
         if (!withBar && !ARROW_SCREENS.contains(name)) {
-            lastPosition = null;
             wanted = null;
             lastBestMove = "";
             lastDepth = 0;
             return;
         }
-        lastPosition = position;
         String fen = fen(position);
         if (fen == null) return;
         View decor = activity.getWindow().getDecorView();
@@ -370,7 +369,6 @@ public final class Analysis {
     }
 
     public static String currentFen() {
-        if (!isAnalysisScreenActive()) return null;
         String w = wanted;
         if (w != null) return w;
         Object pos = lastPosition;

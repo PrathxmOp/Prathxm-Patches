@@ -570,8 +570,9 @@ public final class QuickMenuDialog {
             sparkline.updateData(hist);
 
             String fen = Analysis.currentFen();
+            boolean analysisActive = Analysis.isAnalysisScreenActive();
             if (fen == null) {
-                posTv.setText("Open an analysis board or review to view intel");
+                posTv.setText("Open a board or game to view intel");
                 posTv.setTextColor(TEXT_SECONDARY);
                 phaseAccTv.setText("");
             } else {
@@ -579,21 +580,33 @@ public final class QuickMenuDialog {
                 String turnStr = (whiteTurn ? "White" : "Black") + " to move";
                 int mat = Analysis.materialBalance(fen, !flipped);
                 String matStr = mat == 0 ? "Even" : (mat > 0 ? ("+" + mat + " Mat") : (mat + " Mat"));
-                String best = Analysis.lastBestMove();
-                String bestLine = best.isEmpty() ? "Analyzing..." : ("Best: " + best + " · D" + Analysis.lastDepth());
-                posTv.setText(turnStr + " · " + matStr + " · " + bestLine);
+                String tail;
+                if (!analysisActive) {
+                    tail = "Live Board";
+                } else if (!Analysis.enabled()) {
+                    tail = "Engine Off";
+                } else {
+                    String best = Analysis.lastBestMove();
+                    tail = best.isEmpty() ? "Analyzing..." : ("Best: " + best + " · D" + Analysis.lastDepth());
+                }
+                posTv.setText(turnStr + " · " + matStr + " · " + tail);
                 posTv.setTextColor(TEXT_PRIMARY);
 
                 String phase = Analysis.gamePhaseLabel(fen);
-                String accLabel = acc >= 0 ? (acc + "% Acc") : "Acc --";
-                if (Analysis.isRecentBlunder()) {
-                    String who = Analysis.lastBlunderByPlayer() ? "You" : "Opp";
-                    phaseAccTv.setText(phase + " · " + accLabel + " · Blunder (" + who + " -"
-                            + String.format(java.util.Locale.ROOT, "%.1f", Analysis.lastBlunderLoss()) + ")");
-                    phaseAccTv.setTextColor(Analysis.lastBlunderByPlayer() ? 0xFFE57373 : 0xFFFFB74D);
-                } else {
-                    phaseAccTv.setText(phase + " · " + accLabel);
+                if (!analysisActive) {
+                    phaseAccTv.setText(phase + " · Engine disabled on live games");
                     phaseAccTv.setTextColor(TEXT_SECONDARY);
+                } else {
+                    String accLabel = acc >= 0 ? (acc + "% Acc") : "Acc --";
+                    if (Analysis.isRecentBlunder()) {
+                        String who = Analysis.lastBlunderByPlayer() ? "You" : "Opp";
+                        phaseAccTv.setText(phase + " · " + accLabel + " · Blunder (" + who + " -"
+                                + String.format(java.util.Locale.ROOT, "%.1f", Analysis.lastBlunderLoss()) + ")");
+                        phaseAccTv.setTextColor(Analysis.lastBlunderByPlayer() ? 0xFFE57373 : 0xFFFFB74D);
+                    } else {
+                        phaseAccTv.setText(phase + " · " + accLabel);
+                        phaseAccTv.setTextColor(TEXT_SECONDARY);
+                    }
                 }
             }
         };
@@ -656,8 +669,10 @@ public final class QuickMenuDialog {
 
             canvas.drawLine(padX, midY, w - padX, midY, gridPaint);
             if (data.length < 2) {
-                canvas.drawText(data.length == 1 ? "Waiting for next move…" : "Waiting for analysis…",
-                        w * 0.5f, midY + 4f * d, textPaint);
+                String msg = !Analysis.isAnalysisScreenActive()
+                        ? "Engine chart disabled in live games"
+                        : (data.length == 1 ? "Step to next move for chart…" : "Waiting for analysis…");
+                canvas.drawText(msg, w * 0.5f, midY + 4f * d, textPaint);
                 return;
             }
             linePath.reset();
