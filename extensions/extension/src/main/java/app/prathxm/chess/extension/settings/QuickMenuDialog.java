@@ -94,9 +94,40 @@ public final class QuickMenuDialog {
                 quickRow.addView(lichessBtn, lichessLp);
 
                 outer.addView(quickRow);
+
+                // 1-Tap Presets row (Quick | Deep | Clean)
+                int activePreset = Analysis.activePreset();
+                LinearLayout presetRow = new LinearLayout(activity);
+                presetRow.setOrientation(LinearLayout.HORIZONTAL);
+                presetRow.setPadding(0, 0, 0, Math.round(8 * d));
+                TextView[] presetBtns = new TextView[Analysis.PRESET_COUNT];
+                for (int i = 0; i < Analysis.PRESET_COUNT; i++) {
+                    final int presetIdx = i;
+                    Analysis.PresetConfig cfg = Analysis.presetConfig(i);
+                    TextView pBtn = createPillButton(activity, cfg.title, d, sectionBg, sectionStroke);
+                    pBtn.setTextSize(12f);
+                    pBtn.setPadding(0, Math.round(6 * d), 0, Math.round(6 * d));
+                    boolean isActive = (i == activePreset);
+                    pBtn.setTextColor(isActive ? Color.WHITE : accent);
+                    pBtn.setBackground(isActive
+                            ? roundRect(accent, 10 * d, 0, 0)
+                            : roundRect(sectionBg, 10 * d, sectionStroke, Math.max(1, Math.round(1 * d))));
+                    pBtn.setOnClickListener(v -> {
+                        Analysis.applyPreset(presetIdx);
+                        dialog.dismiss();
+                        android.widget.Toast.makeText(activity, cfg.title + " preset applied", android.widget.Toast.LENGTH_SHORT).show();
+                    });
+                    LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(
+                            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                    if (i > 0) pLp.setMarginStart(Math.round(4 * d));
+                    if (i < Analysis.PRESET_COUNT - 1) pLp.setMarginEnd(Math.round(4 * d));
+                    presetBtns[i] = pBtn;
+                    presetRow.addView(pBtn, pLp);
+                }
+                outer.addView(presetRow);
             }
 
-            // Tab bar: Engine | Extras
+            // Tab bar: Dashboard | Engine | Extras
             LinearLayout tabBar = new LinearLayout(activity);
             tabBar.setOrientation(LinearLayout.HORIZONTAL);
             tabBar.setPadding(Math.round(3 * d), Math.round(3 * d), Math.round(3 * d), Math.round(3 * d));
@@ -116,6 +147,11 @@ public final class QuickMenuDialog {
             pagesWrap.setOrientation(LinearLayout.VERTICAL);
             scroll.addView(pagesWrap);
             outer.addView(scroll, scrollLp);
+
+            // ---------------- Tab 0: Dashboard ----------------
+            final int[] selectedChartSlot = {0};
+            LinearLayout dashPage = buildDashboardPage(activity, dialog, selectedChartSlot, sectionBg, sectionStroke, accent, d);
+            pagesWrap.addView(dashPage);
 
             // ---------------- Tab 1: Engine ----------------
             LinearLayout enginePage = new LinearLayout(activity);
@@ -229,11 +265,11 @@ public final class QuickMenuDialog {
             extrasPage.addView(versionText);
             pagesWrap.addView(extrasPage);
 
-            // Wire up 2 tabs
-            final View[] pages = { enginePage, extrasPage };
-            final String[] tabNames = { "Engine", "Extras" };
-            final TextView[] tabBtns = new TextView[2];
-            for (int i = 0; i < 2; i++) {
+            // Wire up 3 tabs
+            final View[] pages = { dashPage, enginePage, extrasPage };
+            final String[] tabNames = { "Dashboard", "Engine", "Extras" };
+            final TextView[] tabBtns = new TextView[3];
+            for (int i = 0; i < 3; i++) {
                 final int idx = i;
                 TextView tb = new TextView(activity);
                 tb.setText(tabNames[i]);
@@ -419,5 +455,240 @@ public final class QuickMenuDialog {
         cb.setPadding(Math.round(4 * d), Math.round(3 * d), 0, Math.round(3 * d));
         parent.addView(cb);
         return cb;
+    }
+
+    private static LinearLayout buildDashboardPage(Activity activity, Dialog dialog, int[] selectedChartSlot,
+                                                   int sectionBg, int sectionStroke, int accent, float d) {
+        LinearLayout page = new LinearLayout(activity);
+        page.setOrientation(LinearLayout.VERTICAL);
+
+        // 1. Evaluation Chart Card
+        LinearLayout chartCard = makeSectionCard(activity, "EVALUATION CHART", sectionBg, sectionStroke, accent, d);
+        LinearLayout chartHdr = new LinearLayout(activity);
+        chartHdr.setOrientation(LinearLayout.HORIZONTAL);
+        chartHdr.setGravity(Gravity.CENTER_VERTICAL);
+        chartHdr.setPadding(0, 0, 0, Math.round(6 * d));
+
+        TextView chartSub = new TextView(activity);
+        chartSub.setTextSize(12f);
+        chartSub.setTextColor(TEXT_SECONDARY);
+        chartHdr.addView(chartSub, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView evalPill = new TextView(activity);
+        evalPill.setTextSize(13f);
+        evalPill.setTypeface(Typeface.DEFAULT_BOLD);
+        evalPill.setPadding(Math.round(8 * d), Math.round(3 * d), Math.round(8 * d), Math.round(3 * d));
+        evalPill.setBackground(roundRect(0xFF1A1816, 8 * d, sectionStroke, Math.max(1, Math.round(1 * d))));
+        chartHdr.addView(evalPill);
+        chartCard.addView(chartHdr);
+
+        EvalSparklineView sparkline = new EvalSparklineView(activity, accent, d);
+        LinearLayout.LayoutParams sparkLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(92 * d));
+        chartCard.addView(sparkline, sparkLp);
+
+        java.util.List<Analysis.GameRecord> recent = Analysis.recentGames();
+        if (!recent.isEmpty()) {
+            LinearLayout histRow = new LinearLayout(activity);
+            histRow.setOrientation(LinearLayout.HORIZONTAL);
+            histRow.setPadding(0, Math.round(6 * d), 0, 0);
+            int totalSlots = 1 + recent.size();
+            TextView[] slotBtns = new TextView[totalSlots];
+            for (int i = 0; i < totalSlots; i++) {
+                final int slot = i;
+                String lbl = i == 0 ? "Now" : ("G" + i + " (" + recent.get(i - 1).evals.length + "m)");
+                TextView sb = createPillButton(activity, lbl, d, sectionBg, sectionStroke);
+                sb.setTextSize(11f);
+                sb.setPadding(0, Math.round(4 * d), 0, Math.round(4 * d));
+                sb.setOnClickListener(v -> {
+                    selectedChartSlot[0] = slot;
+                    for (int k = 0; k < slotBtns.length; k++) {
+                        boolean on = (k == slot);
+                        slotBtns[k].setTextColor(on ? Color.WHITE : TEXT_SECONDARY);
+                        slotBtns[k].setBackground(on
+                                ? roundRect(accent, 8 * d, 0, 0)
+                                : roundRect(0xFF1A1816, 8 * d, sectionStroke, Math.max(1, Math.round(1 * d))));
+                    }
+                });
+                slotBtns[i] = sb;
+                boolean on = (i == selectedChartSlot[0]);
+                sb.setTextColor(on ? Color.WHITE : TEXT_SECONDARY);
+                sb.setBackground(on
+                        ? roundRect(accent, 8 * d, 0, 0)
+                        : roundRect(0xFF1A1816, 8 * d, sectionStroke, Math.max(1, Math.round(1 * d))));
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                if (i > 0) slp.setMarginStart(Math.round(4 * d));
+                histRow.addView(sb, slp);
+            }
+            chartCard.addView(histRow);
+        }
+        page.addView(chartCard);
+
+        // 2. Live Position Intel Card
+        LinearLayout intelCard = makeSectionCard(activity, "POSITION INTEL", sectionBg, sectionStroke, accent, d);
+        TextView posTv = new TextView(activity);
+        posTv.setTextSize(13f);
+        posTv.setTypeface(Typeface.DEFAULT_BOLD);
+        posTv.setTextColor(TEXT_PRIMARY);
+        posTv.setPadding(0, 0, 0, Math.round(4 * d));
+        intelCard.addView(posTv);
+
+        TextView phaseAccTv = new TextView(activity);
+        phaseAccTv.setTextSize(12f);
+        phaseAccTv.setTextColor(TEXT_SECONDARY);
+        intelCard.addView(phaseAccTv);
+        page.addView(intelCard);
+
+        final android.os.Handler dashHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable[] ticker = new Runnable[1];
+        Runnable updateDash = () -> {
+            int slot = selectedChartSlot[0];
+            Analysis.GameRecord rec = (slot > 0 && slot - 1 < recent.size()) ? recent.get(slot - 1) : null;
+            boolean flipped = rec != null
+                    ? !rec.playerIsWhite
+                    : (activity.getWindow() != null && Arrows.isBoardFlipped(activity.getWindow().getDecorView()));
+            float[] rawHist = rec != null ? (rec.evals != null ? rec.evals : new float[0]) : Analysis.evalHistory();
+            int acc = Analysis.estimatedAccuracyPercent(rawHist, !flipped);
+            float[] hist = rawHist.clone();
+            if (flipped) {
+                for (int i = 0; i < hist.length; i++) hist[i] = -hist[i];
+            }
+            String prefix = rec != null ? ("Game " + slot + " · ") : "Full game · ";
+            String accStr = acc >= 0 ? (" · " + acc + "% Acc") : "";
+            chartSub.setText(prefix + hist.length + "m" + accStr + " (" + (flipped ? "Black" : "White") + ")");
+            float eval = rec != null ? (flipped ? -rec.lastEval : rec.lastEval)
+                    : (flipped ? -Analysis.lastEvalScore() : Analysis.lastEvalScore());
+            int mate = rec != null ? (flipped ? -rec.lastMate : rec.lastMate)
+                    : (flipped ? -Analysis.lastMate() : Analysis.lastMate());
+            String evalStr = mate != 0 ? (mate > 0 ? "+M" + mate : "-M" + (-mate))
+                    : String.format(java.util.Locale.ROOT, "%+.2f", eval);
+            int evalColor = (mate > 0 || (mate == 0 && eval > 0.2f)) ? 0xFF81B64C
+                    : ((mate < 0 || (mate == 0 && eval < -0.2f)) ? 0xFFE57373 : TEXT_PRIMARY);
+            evalPill.setText(evalStr);
+            evalPill.setTextColor(evalColor);
+            sparkline.updateData(hist);
+
+            String fen = Analysis.currentFen();
+            if (fen == null) {
+                posTv.setText("Open an analysis board or review to view intel");
+                posTv.setTextColor(TEXT_SECONDARY);
+                phaseAccTv.setText("");
+            } else {
+                boolean whiteTurn = fen.indexOf(" b ") < 0;
+                String turnStr = (whiteTurn ? "White" : "Black") + " to move";
+                int mat = Analysis.materialBalance(fen, !flipped);
+                String matStr = mat == 0 ? "Even" : (mat > 0 ? ("+" + mat + " Mat") : (mat + " Mat"));
+                String best = Analysis.lastBestMove();
+                String bestLine = best.isEmpty() ? "Analyzing..." : ("Best: " + best + " · D" + Analysis.lastDepth());
+                posTv.setText(turnStr + " · " + matStr + " · " + bestLine);
+                posTv.setTextColor(TEXT_PRIMARY);
+
+                String phase = Analysis.gamePhaseLabel(fen);
+                String accLabel = acc >= 0 ? (acc + "% Acc") : "Acc --";
+                if (Analysis.isRecentBlunder()) {
+                    String who = Analysis.lastBlunderByPlayer() ? "You" : "Opp";
+                    phaseAccTv.setText(phase + " · " + accLabel + " · Blunder (" + who + " -"
+                            + String.format(java.util.Locale.ROOT, "%.1f", Analysis.lastBlunderLoss()) + ")");
+                    phaseAccTv.setTextColor(Analysis.lastBlunderByPlayer() ? 0xFFE57373 : 0xFFFFB74D);
+                } else {
+                    phaseAccTv.setText(phase + " · " + accLabel);
+                    phaseAccTv.setTextColor(TEXT_SECONDARY);
+                }
+            }
+        };
+
+        updateDash.run();
+        ticker[0] = () -> {
+            if (!dialog.isShowing()) return;
+            updateDash.run();
+            dashHandler.postDelayed(ticker[0], 500L);
+        };
+        dashHandler.postDelayed(ticker[0], 500L);
+        dialog.setOnDismissListener(dInterface -> dashHandler.removeCallbacks(ticker[0]));
+
+        return page;
+    }
+
+    private static final class EvalSparklineView extends View {
+        private float[] data = new float[0];
+        private final int accent;
+        private final float d;
+        private final android.graphics.Paint gridPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint linePaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint fillPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint dotPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint textPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path linePath = new android.graphics.Path();
+        private final android.graphics.Path fillPath = new android.graphics.Path();
+
+        EvalSparklineView(Activity activity, int accent, float d) {
+            super(activity);
+            this.accent = accent;
+            this.d = d;
+            gridPaint.setColor(0x33FFFFFF);
+            gridPaint.setStrokeWidth(Math.max(1f, d));
+            linePaint.setStyle(android.graphics.Paint.Style.STROKE);
+            linePaint.setStrokeWidth(2.4f * d);
+            linePaint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            linePaint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            linePaint.setColor(accent);
+            fillPaint.setStyle(android.graphics.Paint.Style.FILL);
+            textPaint.setColor(0x88FFFFFF);
+            textPaint.setTextSize(11f * d);
+            textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+        }
+
+        void updateData(float[] next) {
+            this.data = next != null ? next : new float[0];
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            int w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float padX = 6f * d, padY = 8f * d;
+            float usableW = Math.max(1f, w - 2f * padX);
+            float usableH = Math.max(1f, h - 2f * padY);
+            float midY = padY + usableH * 0.5f;
+
+            canvas.drawLine(padX, midY, w - padX, midY, gridPaint);
+            if (data.length < 2) {
+                canvas.drawText(data.length == 1 ? "Waiting for next move…" : "Waiting for analysis…",
+                        w * 0.5f, midY + 4f * d, textPaint);
+                return;
+            }
+            linePath.reset();
+            fillPath.reset();
+            float lastX = padX, lastY = midY;
+            for (int i = 0; i < data.length; i++) {
+                float x = padX + (usableW * i) / (data.length - 1);
+                float clamped = Math.max(-10f, Math.min(10f, data[i]));
+                float y = midY - (clamped / 10f) * (usableH * 0.46f);
+                if (i == 0) {
+                    linePath.moveTo(x, y);
+                    fillPath.moveTo(x, midY);
+                    fillPath.lineTo(x, y);
+                } else {
+                    linePath.lineTo(x, y);
+                    fillPath.lineTo(x, y);
+                }
+                lastX = x;
+                lastY = y;
+            }
+            fillPath.lineTo(lastX, midY);
+            fillPath.close();
+
+            boolean winning = data[data.length - 1] >= 0f;
+            int strokeCol = winning ? accent : 0xFFE57373;
+            linePaint.setColor(strokeCol);
+            fillPaint.setColor((strokeCol & 0x00FFFFFF) | 0x30000000);
+            dotPaint.setColor(strokeCol);
+            canvas.drawPath(fillPath, fillPaint);
+            canvas.drawPath(linePath, linePaint);
+            canvas.drawCircle(lastX, lastY, 4f * d, dotPaint);
+        }
     }
 }
