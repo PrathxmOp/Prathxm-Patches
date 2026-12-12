@@ -23,6 +23,7 @@ public final class Features {
     public static final String STOCKFISH = "stockfish";
     public static final String LICHESS_PUZZLES = "lichess_puzzles";
     public static final String BOT_UNLOCK = "bot_unlock";
+    public static final String EMOJI_UNLOCK = "emoji_unlock";
     public static final String UNLIMITED_COACH = "unlimited_coach";
     public static final String PREMIUM_UNLOCK = "premium_unlock";
     public static final String GAME_REVIEW = "game_review";
@@ -118,6 +119,9 @@ public final class Features {
         new Feature(BOT_UNLOCK, "Games", "glyph_device_computer_versus", "Unlock all bots",
             "Every bot in Versus Bots can be played, including ones only Premium members may play.",
             null, Features::botUnlockPatched),
+        new Feature(EMOJI_UNLOCK, "Games", "glyph_message_bubble_fill_pair", "Unlock chat emojis",
+            "Every emoji and sticker in game chat and comments can be used, including ones only Gold+ members may send.",
+            null, Features::emojiUnlockPatched),
         new Feature(UNLIMITED_COACH, "Games", "glyph_game_lesson_student", "Unlimited Play Coach",
             "Removes the one-free-game-per-day limit on Play Coach, a bot-only practice mode.",
             null, Features::unlimitedCoachPatched),
@@ -177,6 +181,7 @@ public final class Features {
     public static boolean stockfishPatched() { return false; }
     public static boolean lichessPuzzlesPatched() { return false; }
     public static boolean botUnlockPatched() { return false; }
+    public static boolean emojiUnlockPatched() { return false; }
     public static boolean unlimitedCoachPatched() { return false; }
     public static boolean premiumUnlockPatched() { return false; }
     public static boolean gameReviewPatched() { return false; }
