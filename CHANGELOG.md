@@ -1,3 +1,9 @@
+## [1.23.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-12)
+
+### ✨ New Features
+
+* **Custom titles:** add membership icon overrides (Diamond, Platinum, Gold, Staff) ([2aa4886](https://github.com/PrathxmOp/Prathxm-Patches/commit/2aa4886dd6916a33134f78fae53b3c915fbcb51b))
+
 ## [1.23.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0...v1.23.0-dev.1) (2026-12-12)
 
 ### 🐛 Bug Fixes

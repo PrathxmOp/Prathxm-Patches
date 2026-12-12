@@ -47,7 +47,7 @@ Control analysis quickly from anywhere inside Chess.com:
 ## 🩹 Patches
 
 <!-- PATCHES_START -->
-> **[v1.23.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.23.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;26 patches total
+> **[v1.23.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.23.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;26 patches total
 <details>
 <summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;26 patches</summary>
 <br>
@@ -67,7 +67,7 @@ Control analysis quickly from anywhere inside Chess.com:
 | [Blindfold mode](#blindfold-mode) | Adds a Blindfold mode toggle in Prathxm Patches and the Quick Menu that hides all pieces on the board while keeping squares, coordinates and moves active. |  |
 | [Board colors](#board-colors) | Choose the board's square colors: your own, or one of chess.com's color themes, on every board of the app. In Prathxm Patches → Board colors. |  |
 | [Clone Chess.com](#clone-chess-com) | Changes the package name to com.chess.prathxm, allowing the patched app to be installed side-by-side with the original Chess.com app. |  |
-| [Custom titles](#custom-titles) | Applies custom chess titles (GM, IM, BM, etc.) and verified status from the remote database. DM PrathxmOp to request yours. |  |
+| [Custom titles](#custom-titles) | Applies custom chess titles (GM, IM, BM, etc.), verified status, and membership icons (Diamond, Platinum, Gold, Staff) from the remote database. DM PrathxmOp to request yours. |  |
 | [Customize Home screen](#customize-home-screen) | Choose which tiles and sections the Home screen shows, and the order of the tiles. |  |
 | [Customize bottom bar](#customize-bottom-bar) | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train, Openings) and their order, in Prathxm Patches → Bottom bar. |  |
 | [Global crash handler](#global-crash-handler) | Catches uncaught exceptions and displays a detailed crash report screen with copy and GitHub issue reporting. |  |
