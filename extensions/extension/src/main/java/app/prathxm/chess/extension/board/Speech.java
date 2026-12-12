@@ -25,6 +25,7 @@ public final class Speech {
     private static volatile String lastPlacement;
     private static volatile String lastTurn;
     private static volatile Runnable pendingSquare;
+    private static volatile Runnable pendingMove;
 
     private Speech() {}
 
@@ -102,8 +103,19 @@ public final class Speech {
             return;
         }
         cancelPendingSquare();
-        String spoken = describeMove(prevPlacement, placement, "w".equals(prevTurn));
-        if (spoken != null) speak(spoken);
+        if (pendingMove != null) {
+            MAIN.removeCallbacks(pendingMove);
+            pendingMove = null;
+        }
+        final String spoken = describeMove(prevPlacement, placement, "w".equals(prevTurn));
+        if (spoken != null) {
+            Runnable task = () -> {
+                pendingMove = null;
+                speak(spoken);
+            };
+            pendingMove = task;
+            MAIN.postDelayed(task, 220L);
+        }
     }
 
     private static void ensureTts() {

@@ -190,6 +190,20 @@ public final class Arrows {
         }
     }
 
+    /** Returns true if the active board on {@code screen} is flipped (player is Black). */
+    public static boolean isBoardFlipped(View screen) {
+        View root = screen != null ? screen.getRootView() : null;
+        for (View b : MARKS.keySet()) {
+            if (b != null && b.isShown() && (root == null || b.getRootView() == root)) {
+                return BoardViews.flip(b);
+            }
+        }
+        for (View b : MARKS.keySet()) {
+            if (b != null && b.isShown()) return BoardViews.flip(b);
+        }
+        return false;
+    }
+
     public static void clearEngine(View screen) {
         Marks marks = marksNear(screen);
         if (marks == null || (marks.engineMoves.length == 0 && Float.isNaN(marks.engineScore))) return;

@@ -97,11 +97,53 @@ private object AppUserProfileHeaderToStringFingerprint : Fingerprint(
     strings = listOf("AppUserProfileHeader("),
 )
 
+private object UserDataGetPremiumStatusFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/net/model/UserData;",
+    name = "getPremium_status",
+    parameters = listOf(),
+    returnType = "Lcom/chess/entities/PremiumStatus;",
+)
+
+private object FriendDataGetPremiumStatusFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/net/model/FriendData;",
+    name = "getPremium_status",
+    parameters = listOf(),
+    returnType = "Lcom/chess/entities/PremiumStatus;",
+)
+
+private object LiveUserInfoGetPremiumStatusFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/entities/LiveUserInfo;",
+    name = "getPremiumStatus",
+    parameters = listOf(),
+    returnType = "Lcom/chess/entities/PremiumStatus;",
+)
+
+private object DailyUserInfoGetPremiumStatusFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/entities/DailyUserInfo;",
+    name = "getPremiumStatus",
+    parameters = listOf(),
+    returnType = "Lcom/chess/entities/PremiumStatus;",
+)
+
+private object ChatMessageGetPremiumStatusFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/entities/RealChessChatMessage;",
+    name = "getPremiumStatus",
+    parameters = listOf(),
+    returnType = "Lcom/chess/entities/PremiumStatus;",
+)
+
+private object HumanPlayerGetPremiumStatusFingerprint : Fingerprint(
+    definingClass = "Lcom/chess/entities/PlayerInfo\$PlayerId\$Human;",
+    name = "getPremiumStatus",
+    parameters = listOf(),
+    returnType = "Lcom/chess/entities/PremiumStatus;",
+)
+
 @Suppress("unused")
 val customTitlesPatch = patch(
     name = "Custom titles",
-    description = "Applies custom chess titles (GM, IM, BM, etc.) and verified status from the remote " +
-        "database. DM PrathxmOp to request yours.",
+    description = "Applies custom chess titles (GM, IM, BM, etc.), verified status, and membership " +
+        "icons (Diamond, Platinum, Gold, Staff) from the remote database. DM PrathxmOp to request yours.",
     default = true,
 ) {
     compatibleWith(Constants.COMPATIBILITY)
@@ -140,6 +182,30 @@ val customTitlesPatch = patch(
                     move-result-object v$reg
                 """,
             )
+        }
+
+        val premiumGetters = listOf(
+            UserDataGetPremiumStatusFingerprint,
+            FriendDataGetPremiumStatusFingerprint,
+            LiveUserInfoGetPremiumStatusFingerprint,
+            DailyUserInfoGetPremiumStatusFingerprint,
+            ChatMessageGetPremiumStatusFingerprint,
+            HumanPlayerGetPremiumStatusFingerprint,
+        )
+        for (fp in premiumGetters) {
+            val method = fp.methodOrNull ?: continue
+            val retIdx = method.implementation!!.instructions.indexOfLast { it.opcode == Opcode.RETURN_OBJECT }
+            if (retIdx >= 0) {
+                val reg = method.getInstruction<OneRegisterInstruction>(retIdx).registerA
+                method.addInstructions(
+                    retIdx,
+                    """
+                        invoke-static { p0, v$reg }, $EXT->overrideModelPremiumStatus(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                        move-result-object v$reg
+                        check-cast v$reg, Lcom/chess/entities/PremiumStatus;
+                    """,
+                )
+            }
         }
 
         val uiStateToStrings = listOf(

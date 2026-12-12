@@ -26,6 +26,7 @@ public final class CustomTitlesExtension {
     private static final String TAG = "CustomTitlesExt";
     private static final String JSON_URL = "https://raw.githubusercontent.com/PrathxmOp/my-apis/refs/heads/main/chess.json";
     private static final Map<String, String> TITLE_OVERRIDES = new HashMap<>();
+    private static final Map<String, String> ICON_OVERRIDES = new HashMap<>();
     private static volatile boolean initialized;
 
     private CustomTitlesExtension() {}
@@ -58,7 +59,23 @@ public final class CustomTitlesExtension {
                             }
                         }
                     }
-                    Log.i(TAG, "Loaded " + TITLE_OVERRIDES.size() + " custom titles.");
+                    JSONObject iconsJson = json.optJSONObject("icons");
+                    if (iconsJson == null) iconsJson = json.optJSONObject("badges");
+                    if (iconsJson == null) iconsJson = json.optJSONObject("membership");
+                    synchronized (ICON_OVERRIDES) {
+                        ICON_OVERRIDES.clear();
+                        if (iconsJson != null) {
+                            Iterator<String> keys = iconsJson.keys();
+                            while (keys.hasNext()) {
+                                String key = keys.next();
+                                String value = iconsJson.optString(key, "");
+                                if (!value.isEmpty()) {
+                                    ICON_OVERRIDES.put(key.toLowerCase().trim(), value.toUpperCase().trim());
+                                }
+                            }
+                        }
+                    }
+                    Log.i(TAG, "Loaded " + TITLE_OVERRIDES.size() + " custom titles and " + ICON_OVERRIDES.size() + " custom icons.");
                 }
                 conn.disconnect();
             } catch (Throwable t) {
@@ -81,6 +98,26 @@ public final class CustomTitlesExtension {
     public static String getOverride(String username, String defaultTitle) {
         String override = getOverrideOrNull(username);
         return override != null ? override : defaultTitle;
+    }
+
+    public static String getIconOverrideOrNull(String username) {
+        if (!active() || username == null) return null;
+        synchronized (ICON_OVERRIDES) {
+            return ICON_OVERRIDES.get(username.toLowerCase().trim());
+        }
+    }
+
+    public static Object overrideModelPremiumStatus(Object modelObj, Object original) {
+        if (modelObj == null || original == null) return original;
+        try {
+            String username = extractUsername(modelObj);
+            String iconCode = getIconOverrideOrNull(username);
+            if (iconCode != null) {
+                Object enumVal = findEnumByName(original.getClass(), iconCode);
+                if (enumVal != null) return enumVal;
+            }
+        } catch (Throwable ignored) {}
+        return original;
     }
 
     private static String extractUsername(Object obj) {
@@ -162,27 +199,35 @@ public final class CustomTitlesExtension {
                 } catch (Throwable ignored) {}
             }
             String override = getOverrideOrNull(username);
-            if (override == null) return;
+            String iconOverride = getIconOverrideOrNull(username);
+            if (override == null && iconOverride == null) return;
 
             for (Field f : state.getClass().getDeclaredFields()) {
                 if (Modifier.isStatic(f.getModifiers())) continue;
                 String typeName = f.getType().getName();
-                if ("com.chess.palette.compose.component.ChessTitle".equals(typeName)) {
+                if (override != null && "com.chess.palette.compose.component.ChessTitle".equals(typeName)) {
                     Object enumVal = findPaletteChessTitle(f.getType(), override);
                     if (enumVal != null) {
                         f.setAccessible(true);
                         f.set(state, enumVal);
                     }
-                } else if ("com.chess.entities.ChessTitle".equals(typeName)) {
+                } else if (override != null && "com.chess.entities.ChessTitle".equals(typeName)) {
                     Object enumVal = findEntitiesChessTitle(override);
                     if (enumVal != null) {
                         f.setAccessible(true);
                         f.set(state, enumVal);
                     }
-                } else if (f.getType() == String.class && str.contains("AppUserProfileHeader") && "f".equals(f.getName())) {
+                } else if (iconOverride != null && ("com.chess.palette.compose.component.PremiumStatus".equals(typeName)
+                        || "com.chess.entities.PremiumStatus".equals(typeName))) {
+                    Object enumVal = findEnumByName(f.getType(), iconOverride);
+                    if (enumVal != null) {
+                        f.setAccessible(true);
+                        f.set(state, enumVal);
+                    }
+                } else if (override != null && f.getType() == String.class && str.contains("AppUserProfileHeader") && "f".equals(f.getName())) {
                     f.setAccessible(true);
                     f.set(state, override);
-                } else if (f.getType() == boolean.class && (str.contains("UserProfileHeader") || str.contains("AppUserProfileHeader")) && "e".equals(f.getName())) {
+                } else if (override != null && f.getType() == boolean.class && (str.contains("UserProfileHeader") || str.contains("AppUserProfileHeader")) && "e".equals(f.getName())) {
                     // isVerified field on UserProfileHeader / AppUserProfileHeader
                     f.setAccessible(true);
                     f.setBoolean(state, true);
@@ -219,6 +264,19 @@ public final class CustomTitlesExtension {
             Class<?> comp = Class.forName("com.chess.entities.ChessTitle$Companion");
             Object inst = cls.getField("Companion").get(null);
             return comp.getMethod("fromCode", String.class).invoke(inst, code);
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static Object findEnumByName(Class<?> enumClass, String name) {
+        try {
+            Object[] constants = enumClass.getEnumConstants();
+            if (constants == null) return null;
+            for (Object c : constants) {
+                if (c instanceof Enum && ((Enum<?>) c).name().equalsIgnoreCase(name)) {
+                    return c;
+                }
+            }
         } catch (Throwable ignored) {}
         return null;
     }

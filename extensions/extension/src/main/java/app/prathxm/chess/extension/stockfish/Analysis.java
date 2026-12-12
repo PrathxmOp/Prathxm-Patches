@@ -66,6 +66,11 @@ public final class Analysis {
     private static final String THREAT_ARROW = "stockfish_threat_arrow";
     private static final String MATE_ANNOUNCEMENT = "stockfish_mate_announcement";
     private static final String BAR = "stockfish_bar";
+    private static final String RECENT_GAMES_KEY = "stockfish_recent_games_v1";
+    private static final String PRESET_KEY_PREFIX = "stockfish_pub_preset_v1_";
+    private static final String ACTIVE_PRESET_KEY = "stockfish_pub_active_preset";
+    public static final int MAX_RECENT_GAMES = 3;
+    public static final int PRESET_COUNT = 3;
     /** The engine holds its network in memory, so it stops when nothing has asked for a while. */
     private static final long IDLE_MS = 120_000;
 
@@ -86,6 +91,41 @@ public final class Analysis {
     private static volatile boolean searching;
     private static boolean failed;
     private static Method fenGetter;
+    private static volatile float lastEvalScore = 0f;
+    private static volatile int lastMate = 0;
+    private static volatile int lastDepth = 0;
+    private static volatile String lastBestMove = "";
+    private static volatile String lastTrackedFen = "";
+    private static volatile String lastTrackedScreen = "";
+    private static volatile boolean lastPlayerIsWhite = true;
+    private static volatile boolean gameArchived = false;
+    private static volatile float lastBlunderLoss = 0f;
+    private static volatile boolean lastBlunderByPlayer = false;
+    private static volatile long lastBlunderAtMs = 0L;
+    private static final java.util.List<Float> EVAL_HISTORY = new java.util.ArrayList<>();
+    private static final java.util.List<Integer> EVAL_PLIES = new java.util.ArrayList<>();
+    private static java.util.List<GameRecord> RECENT_GAMES;
+
+    public static final class GameRecord {
+        public final float[] evals;
+        public final String fen;
+        public final String bestMove;
+        public final float lastEval;
+        public final int lastMate;
+        public final boolean playerIsWhite;
+        public final long timestamp;
+
+        GameRecord(float[] evals, String fen, String bestMove, float lastEval, int lastMate,
+                   boolean playerIsWhite, long timestamp) {
+            this.evals = evals;
+            this.fen = fen;
+            this.bestMove = bestMove;
+            this.lastEval = lastEval;
+            this.lastMate = lastMate;
+            this.playerIsWhite = playerIsWhite;
+            this.timestamp = timestamp;
+        }
+    }
 
     private Analysis() {}
 
@@ -129,7 +169,12 @@ public final class Analysis {
         if (activity == null) return;
         String name = activity.getClass().getName();
         boolean withBar = SCREENS.contains(name);
-        if (!withBar && !ARROW_SCREENS.contains(name)) return;
+        if (!withBar && !ARROW_SCREENS.contains(name)) {
+            wanted = null;
+            lastBestMove = "";
+            lastDepth = 0;
+            return;
+        }
         String fen = fen(position);
         if (fen == null) return;
         View decor = activity.getWindow().getDecorView();
@@ -143,6 +188,7 @@ public final class Analysis {
         }
         if (fen.equals(wanted) && wantedScreen.get() == decor) return;
         WeakReference<View> screen = new WeakReference<>(decor);
+        lastPlayerIsWhite = !Arrows.isBoardFlipped(decor);
         wanted = fen;
         wantedScreen = screen;
         if (searching) ENGINE.stopSearch();
@@ -181,6 +227,7 @@ public final class Analysis {
 
     private static void publish(String fen, Engine.Result result, WeakReference<View> screen, boolean withBar) {
         if (!fen.equals(wanted) || !result.valid()) return;
+        recordEval(fen, result);
         int[][] moves = arrows() ? squares(result.moves) : new int[0][];
         float score = withBar && bar() ? result.score : Float.NaN;
         boolean whiteTurn = fen.indexOf(" b ") < 0;
@@ -314,6 +361,13 @@ public final class Analysis {
         Arrows.invalidateAll();
     }
 
+    public static boolean isAnalysisScreenActive() {
+        Activity activity = Utils.topActivity();
+        if (activity == null) return false;
+        String name = activity.getClass().getName();
+        return SCREENS.contains(name) || ARROW_SCREENS.contains(name);
+    }
+
     public static String currentFen() {
         String w = wanted;
         if (w != null) return w;
@@ -358,5 +412,295 @@ public final class Analysis {
         SharedPreferences preferences = Features.preferences();
         if (preferences != null) preferences.edit().putBoolean(BAR, on).apply();
         wanted = null;
+    }
+
+    public static float lastEvalScore() { return lastEvalScore; }
+    public static int lastMate() { return lastMate; }
+    public static int lastDepth() { return lastDepth; }
+    public static String lastBestMove() { return lastBestMove; }
+    public static boolean isRecentBlunder() {
+        return lastBlunderAtMs > 0L && (System.currentTimeMillis() - lastBlunderAtMs) < 4000L;
+    }
+    public static float lastBlunderLoss() { return lastBlunderLoss; }
+    public static boolean lastBlunderByPlayer() { return lastBlunderByPlayer; }
+
+    public static float[] evalHistory() {
+        synchronized (EVAL_HISTORY) {
+            float[] out = new float[EVAL_HISTORY.size()];
+            for (int i = 0; i < out.length; i++) out[i] = EVAL_HISTORY.get(i);
+            return out;
+        }
+    }
+
+    public static java.util.List<GameRecord> recentGames() {
+        synchronized (EVAL_HISTORY) {
+            ensureRecentLoadedLocked();
+            return new java.util.ArrayList<>(RECENT_GAMES);
+        }
+    }
+
+    public static int estimatedAccuracyPercent(float[] evals, boolean playerIsWhite) {
+        if (evals == null || evals.length < 2) return -1;
+        double sumLoss = 0;
+        int count = 0;
+        for (int i = 1; i < evals.length; i++) {
+            boolean whiteMoved = (i % 2) == 1;
+            if (whiteMoved != playerIsWhite) continue;
+            float prev = playerIsWhite ? evals[i - 1] : -evals[i - 1];
+            float curr = playerIsWhite ? evals[i] : -evals[i];
+            sumLoss += Math.min(4.0, Math.max(0f, prev - curr));
+            count++;
+        }
+        if (count == 0) return -1;
+        double avgLoss = sumLoss / count;
+        return (int) Math.max(15, Math.min(99, Math.round(100.0 * Math.exp(-0.35 * avgLoss))));
+    }
+
+    public static int materialBalance(String fen, boolean playerIsWhite) {
+        if (fen == null) return 0;
+        int space = fen.indexOf(' ');
+        String board = space > 0 ? fen.substring(0, space) : fen;
+        int white = 0, black = 0;
+        for (int i = 0; i < board.length(); i++) {
+            char c = board.charAt(i);
+            int v = pieceVal(Character.toLowerCase(c));
+            if (v > 0) {
+                if (Character.isUpperCase(c)) white += v;
+                else black += v;
+            }
+        }
+        return playerIsWhite ? (white - black) : (black - white);
+    }
+
+    private static int pieceVal(char lc) {
+        switch (lc) {
+            case 'p': return 1;
+            case 'n':
+            case 'b': return 3;
+            case 'r': return 5;
+            case 'q': return 9;
+            default: return 0;
+        }
+    }
+
+    public static String gamePhaseLabel(String fen) {
+        if (fen == null || fen.isEmpty()) return "Board";
+        int space = fen.indexOf(' ');
+        String board = space > 0 ? fen.substring(0, space) : fen;
+        int nonPawnValue = 0;
+        for (int i = 0; i < board.length(); i++) {
+            char c = Character.toLowerCase(board.charAt(i));
+            if (c == 'q') nonPawnValue += 9;
+            else if (c == 'r') nonPawnValue += 5;
+            else if (c == 'b' || c == 'n') nonPawnValue += 3;
+        }
+        int fullMove = parseFullMove(fen);
+        if (nonPawnValue <= 26) return "Endgame";
+        if (fullMove <= 10 && nonPawnValue >= 48) return "Opening";
+        return "Middlegame";
+    }
+
+    private static int parseFullMove(String fen) {
+        int lastSpace = fen.lastIndexOf(' ');
+        if (lastSpace < 0) return 10;
+        try {
+            return Integer.parseInt(fen.substring(lastSpace + 1).trim());
+        } catch (NumberFormatException e) {
+            return 10;
+        }
+    }
+
+    private static void recordEval(String fen, Engine.Result r) {
+        if (r == null || !r.valid()) return;
+        float clamped = r.mate != 0 ? (r.mate > 0 ? 10f : -10f) : Math.max(-10f, Math.min(10f, r.score));
+        if (r.over && r.mate == 0 && Math.abs(r.score) < 0.05f && !EVAL_HISTORY.isEmpty()) {
+            float prev = EVAL_HISTORY.get(EVAL_HISTORY.size() - 1);
+            if (Math.abs(prev) >= 5.0f) {
+                clamped = prev > 0 ? 10f : -10f;
+                lastEvalScore = prev > 0 ? 99f : -99f;
+                lastMate = prev > 0 ? 1 : -1;
+            }
+        }
+        lastEvalScore = (r.over && Math.abs(lastEvalScore) >= 90f) ? lastEvalScore : r.score;
+        lastMate = (r.over && Math.abs(lastEvalScore) >= 90f) ? lastMate : r.mate;
+        lastDepth = r.depth;
+        if (!r.moves.isEmpty()) lastBestMove = r.moves.get(0);
+        synchronized (EVAL_HISTORY) {
+            Activity top = Utils.topActivity();
+            String screen = top != null ? top.getClass().getName() : "";
+            if (!screen.isEmpty() && !screen.equals(lastTrackedScreen)) {
+                archiveCurrentGameLocked();
+                EVAL_HISTORY.clear();
+                EVAL_PLIES.clear();
+                gameArchived = false;
+                lastTrackedScreen = screen;
+            }
+            int fullMove = parseFullMove(fen);
+            boolean whiteTurn = fen.indexOf(" b ") < 0;
+            int ply = Math.max(0, (fullMove - 1) * 2 + (whiteTurn ? 0 : 1));
+            if (fullMove <= 1 && !fen.equals(lastTrackedFen)) {
+                archiveCurrentGameLocked();
+                EVAL_HISTORY.clear();
+                EVAL_PLIES.clear();
+                gameArchived = false;
+                lastBlunderAtMs = 0L;
+            }
+            lastTrackedFen = fen;
+            int existingIdx = EVAL_PLIES.indexOf(ply);
+            if (existingIdx >= 0) {
+                EVAL_HISTORY.set(existingIdx, clamped);
+            } else {
+                if (!EVAL_HISTORY.isEmpty()) {
+                    float prev = EVAL_HISTORY.get(EVAL_HISTORY.size() - 1);
+                    float moverLoss = whiteTurn ? (clamped - prev) : (prev - clamped);
+                    if (moverLoss >= 1.5f) {
+                        lastBlunderLoss = moverLoss;
+                        lastBlunderByPlayer = (whiteTurn != lastPlayerIsWhite);
+                        lastBlunderAtMs = System.currentTimeMillis();
+                    }
+                }
+                if (EVAL_HISTORY.size() >= 300) {
+                    EVAL_HISTORY.remove(0);
+                    EVAL_PLIES.remove(0);
+                }
+                EVAL_PLIES.add(ply);
+                EVAL_HISTORY.add(clamped);
+            }
+            if (r.over || Math.abs(r.mate) == 1) archiveCurrentGameLocked();
+        }
+    }
+
+    private static void ensureRecentLoadedLocked() {
+        if (RECENT_GAMES != null) return;
+        RECENT_GAMES = new java.util.ArrayList<>();
+        try {
+            SharedPreferences prefs = Features.preferences();
+            if (prefs == null) return;
+            String raw = prefs.getString(RECENT_GAMES_KEY, null);
+            if (raw == null || raw.isEmpty()) return;
+            org.json.JSONArray arr = new org.json.JSONArray(raw);
+            for (int i = 0; i < arr.length() && i < MAX_RECENT_GAMES; i++) {
+                org.json.JSONObject o = arr.getJSONObject(i);
+                org.json.JSONArray ea = o.optJSONArray("evals");
+                float[] ev = new float[ea != null ? ea.length() : 0];
+                for (int k = 0; k < ev.length; k++) ev[k] = (float) ea.optDouble(k, 0.0);
+                RECENT_GAMES.add(new GameRecord(ev, o.optString("fen", ""), o.optString("best", ""),
+                        (float) o.optDouble("lastEval", 0.0), o.optInt("lastMate", 0),
+                        o.optBoolean("white", true), o.optLong("ts", 0L)));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void archiveCurrentGameLocked() {
+        if (gameArchived || EVAL_HISTORY.size() < 4) return;
+        ensureRecentLoadedLocked();
+        float[] evals = new float[EVAL_HISTORY.size()];
+        for (int i = 0; i < evals.length; i++) evals[i] = EVAL_HISTORY.get(i);
+        String fen = wanted != null ? wanted : lastTrackedFen;
+        if (fen == null || fen.isEmpty()) return;
+        if (!RECENT_GAMES.isEmpty() && fen.equals(RECENT_GAMES.get(0).fen)) {
+            gameArchived = true;
+            return;
+        }
+        RECENT_GAMES.add(0, new GameRecord(evals, fen, lastBestMove, lastEvalScore, lastMate, lastPlayerIsWhite, System.currentTimeMillis()));
+        while (RECENT_GAMES.size() > MAX_RECENT_GAMES) RECENT_GAMES.remove(RECENT_GAMES.size() - 1);
+        gameArchived = true;
+        try {
+            SharedPreferences prefs = Features.preferences();
+            if (prefs == null) return;
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (GameRecord r : RECENT_GAMES) {
+                org.json.JSONObject o = new org.json.JSONObject();
+                org.json.JSONArray ea = new org.json.JSONArray();
+                for (float v : r.evals) ea.put(Math.round(v * 100f) / 100f);
+                o.put("evals", ea);
+                o.put("fen", r.fen);
+                o.put("best", r.bestMove);
+                o.put("lastEval", r.lastEval);
+                o.put("lastMate", r.lastMate);
+                o.put("white", r.playerIsWhite);
+                o.put("ts", r.timestamp);
+                arr.put(o);
+            }
+            prefs.edit().putString(RECENT_GAMES_KEY, arr.toString()).apply();
+        } catch (Throwable ignored) {}
+    }
+
+    public static final class PresetConfig {
+        public String title;
+        public boolean engineEnabled;
+        public boolean arrows;
+        public boolean bar;
+        public boolean hideOpponentArrows;
+        public boolean threatArrow;
+        public boolean mateAnnouncement;
+        public int depthIndex;
+        public int lines;
+        public int stockfishElo;
+    }
+
+    public static PresetConfig defaultPreset(int slot) {
+        PresetConfig c = new PresetConfig();
+        if (slot == 0) {
+            c.title = "Quick";
+            c.engineEnabled = true; c.arrows = true; c.bar = true;
+            c.hideOpponentArrows = true; c.threatArrow = false; c.mateAnnouncement = true;
+            c.depthIndex = 0; c.lines = 1; c.stockfishElo = SF_ELO_MAX;
+        } else if (slot == 1) {
+            c.title = "Deep";
+            c.engineEnabled = true; c.arrows = true; c.bar = true;
+            c.hideOpponentArrows = false; c.threatArrow = true; c.mateAnnouncement = true;
+            c.depthIndex = DEPTHS.length - 1; c.lines = 3; c.stockfishElo = SF_ELO_MAX;
+        } else {
+            c.title = "Clean";
+            c.engineEnabled = false; c.arrows = true; c.bar = true;
+            c.hideOpponentArrows = true; c.threatArrow = false; c.mateAnnouncement = false;
+            c.depthIndex = 1; c.lines = 2; c.stockfishElo = SF_ELO_MAX;
+        }
+        return c;
+    }
+
+    public static PresetConfig presetConfig(int slot) {
+        int s = Math.max(0, Math.min(PRESET_COUNT - 1, slot));
+        PresetConfig def = defaultPreset(s);
+        SharedPreferences prefs = Features.preferences();
+        String raw = prefs == null ? null : prefs.getString(PRESET_KEY_PREFIX + s, null);
+        if (raw == null || raw.isEmpty()) return def;
+        try {
+            org.json.JSONObject j = new org.json.JSONObject(raw);
+            String t = j.optString("title", def.title).trim();
+            def.title = t.isEmpty() ? def.title : t;
+            def.engineEnabled = j.optBoolean("engineEnabled", def.engineEnabled);
+            def.arrows = j.optBoolean("arrows", def.arrows);
+            def.bar = j.optBoolean("bar", def.bar);
+            def.hideOpponentArrows = j.optBoolean("hideOpponentArrows", def.hideOpponentArrows);
+            def.threatArrow = j.optBoolean("threatArrow", def.threatArrow);
+            def.mateAnnouncement = j.optBoolean("mateAnnouncement", def.mateAnnouncement);
+            def.depthIndex = Math.max(0, Math.min(DEPTHS.length - 1, j.optInt("depthIndex", def.depthIndex)));
+            def.lines = Math.max(1, Math.min(3, j.optInt("lines", def.lines)));
+            def.stockfishElo = Math.max(1300, Math.min(SF_ELO_MAX, j.optInt("stockfishElo", def.stockfishElo)));
+        } catch (Throwable ignored) {}
+        return def;
+    }
+
+    public static int activePreset() {
+        SharedPreferences prefs = Features.preferences();
+        return prefs == null ? -1 : prefs.getInt(ACTIVE_PRESET_KEY, -1);
+    }
+
+    public static void applyPreset(int slot) {
+        SharedPreferences prefs = Features.preferences();
+        if (prefs != null) prefs.edit().putInt(ACTIVE_PRESET_KEY, slot).apply();
+        PresetConfig c = presetConfig(slot);
+        Features.setEnabled(Features.STOCKFISH, c.engineEnabled);
+        setArrows(c.arrows);
+        setBar(c.bar);
+        setHideOpponentArrows(c.hideOpponentArrows);
+        setThreatArrow(c.threatArrow);
+        setMateAnnouncement(c.mateAnnouncement);
+        setDepthIndex(c.depthIndex);
+        setLines(c.lines);
+        setStockfishElo(c.stockfishElo);
+        Arrows.invalidateAll();
     }
 }

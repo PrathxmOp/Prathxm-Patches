@@ -47,9 +47,9 @@ Control analysis quickly from anywhere inside Chess.com:
 ## 🩹 Patches
 
 <!-- PATCHES_START -->
-> **[v1.22.0](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.22.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;25 patches total
+> **[v1.23.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/releases/tag/v1.23.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;26 patches total
 <details>
-<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;25 patches</summary>
+<summary>📦 Chess.com&nbsp;&nbsp;•&nbsp;&nbsp;26 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -67,7 +67,7 @@ Control analysis quickly from anywhere inside Chess.com:
 | [Blindfold mode](#blindfold-mode) | Adds a Blindfold mode toggle in Prathxm Patches and the Quick Menu that hides all pieces on the board while keeping squares, coordinates and moves active. |  |
 | [Board colors](#board-colors) | Choose the board's square colors: your own, or one of chess.com's color themes, on every board of the app. In Prathxm Patches → Board colors. |  |
 | [Clone Chess.com](#clone-chess-com) | Changes the package name to com.chess.prathxm, allowing the patched app to be installed side-by-side with the original Chess.com app. |  |
-| [Custom titles](#custom-titles) | Applies custom chess titles (GM, IM, BM, etc.) and verified status from the remote database. DM PrathxmOp to request yours. |  |
+| [Custom titles](#custom-titles) | Applies custom chess titles (GM, IM, BM, etc.), verified status, and membership icons (Diamond, Platinum, Gold, Staff) from the remote database. DM PrathxmOp to request yours. |  |
 | [Customize Home screen](#customize-home-screen) | Choose which tiles and sections the Home screen shows, and the order of the tiles. |  |
 | [Customize bottom bar](#customize-bottom-bar) | Choose the tabs between Home and More (Puzzles, Learn, Watch, Bots, Train, Openings) and their order, in Prathxm Patches → Bottom bar. |  |
 | [Global crash handler](#global-crash-handler) | Catches uncaught exceptions and displays a detailed crash report screen with copy and GitHub issue reporting. |  |
@@ -84,6 +84,7 @@ Control analysis quickly from anywhere inside Chess.com:
 | [Unlimited Play Coach](#unlimited-play-coach) | Removes the one-free-game-per-day limit on Play Coach, a bot-only practice mode. |  |
 | [Unlock Premium content](#unlock-premium-content) | The app's own premium-tier check always answers with the top tier, so content gated on it (lessons, drills, insights, themes, puzzle-rush extras and anything else that reads the account's tier) treats the account as a member. The server still decides what you may actually play online. |  |
 | [Unlock all bots](#unlock-all-bots) | Every bot in Versus Bots can be played, including ones only Premium members may play. |  |
+| [Unlock chat emojis](#unlock-chat-emojis) | Unlocks all premium emojis and stickers in game chat and comments. |  |
 
 </details>
 

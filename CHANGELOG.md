@@ -1,3 +1,21 @@
+## [1.23.0-dev.2](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.23.0-dev.1...v1.23.0-dev.2) (2026-12-12)
+
+### ✨ New Features
+
+* **Custom titles:** add membership icon overrides (Diamond, Platinum, Gold, Staff) ([2aa4886](https://github.com/PrathxmOp/Prathxm-Patches/commit/2aa4886dd6916a33134f78fae53b3c915fbcb51b))
+
+## [1.23.0-dev.1](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.22.0...v1.23.0-dev.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **Chess.com:** restrict Position Intel and currentFen to analysis screens ([74c68bc](https://github.com/PrathxmOp/Prathxm-Patches/commit/74c68bce998630dc9873e836bdb4a4c511fab8cc))
+* **Chess.com:** show non-engine Position Intel on live boards while hiding best moves ([fdedf82](https://github.com/PrathxmOp/Prathxm-Patches/commit/fdedf82a63015b6187af8b51a0dcbee63e00bc6f))
+
+### ✨ New Features
+
+* **Chess.com:** add QuickMenu Dashboard chart, presets, blunder alerts, and TTS move debounce ([5e548df](https://github.com/PrathxmOp/Prathxm-Patches/commit/5e548df472f1fedd6c8e60e073837764de30a02f))
+* **Chess.com:** add Unlock chat emojis patch ([32da2e9](https://github.com/PrathxmOp/Prathxm-Patches/commit/32da2e9a2c5463a656c5da57effc7b80a636b135))
+
 ## [1.22.0](https://github.com/PrathxmOp/Prathxm-Patches/compare/v1.21.0...v1.22.0) (2026-12-05)
 
 ### 🐛 Bug Fixes
